@@ -1,1 +1,102 @@
 # anvil-harness
+
+要件定義からレビューまでの開発フローを AI コーディングエージェントに一貫して実行させるためのプラグインです。
+次の3つのエージェントに対応します。
+
+- Claude Code
+- Codex
+- Antigravity
+
+## 開発フロー
+
+プラグインには、次の5つの工程が入っています。前の工程の成果物を、次の工程の入力にします。
+
+| # | 工程 | 目的 | 主な成果物 |
+|---|------|------|------------|
+| 1 | 要件定義 | 何を作るか、なぜ作るかを明確にする | 要件定義書 |
+| 2 | DDD（ドメイン駆動設計） | 業務知識をドメインモデルに落とし込む | ユビキタス言語、境界づけられたコンテキスト、集約・エンティティ・値オブジェクト |
+| 3 | SDD（仕様駆動開発） | モデルを実装可能な仕様にする | 仕様書（振る舞い、入出力、受け入れ条件） |
+| 4 | TDD（テスト駆動開発） | 仕様をテストにして、実装を進める | テスト、実装コード（Red → Green → Refactor） |
+| 5 | レビュー | 要件・仕様・設計との整合性と品質を確認する | レビュー結果、修正指摘 |
+
+```
+要件定義 → DDD → SDD → TDD → レビュー
+```
+
+## 実行手順（Claude Code）
+
+各工程で呼び出すスキルと順序です。どのスキルを使うかは [AGENTS.md](AGENTS.md) で固定しています。
+
+### 0. プロジェクトの最初に1回だけ
+
+| 順 | スキル | 内容 |
+|----|--------|------|
+| 0 | `/speckit-constitution` | 変わらない原則（用語は `GLOSSARY.md` に従う、テストファースト、工程の順序など）を憲法にする |
+
+### 機能ごとに繰り返す
+
+| 順 | 工程 | スキル | 内容 | 条件 |
+|----|------|--------|------|------|
+| 1 | 要件定義・DDD | `/grill-with-docs` | 計画を尋問し、`GLOSSARY.md` と ADR を作る | |
+| 2 | SDD | `/speckit-specify` | `grill-with-docs` で決まった内容から `spec.md` を作る | |
+| 3 | SDD | `/speckit-clarify` | 曖昧な点を質問して `spec.md` に反映する | 任意。`plan` の前に行う |
+| 4 | SDD | `/speckit-plan` | 実装計画（`plan.md`）を作る | |
+| 5 | SDD | `/speckit-checklist` | 要件の完全性・明確さを確認するチェックリストを作る | 任意。`plan` の後に行う |
+| 6 | SDD | `/speckit-tasks` | 依存順のタスク（`tasks.md`）を作る | |
+| 7 | SDD | `/speckit-analyze` | `spec.md`・`plan.md`・`tasks.md` の整合性を点検する | 任意。`tasks` の後、実装の前に行う |
+| 8 | SDD | `/speckit-github-taskstoissues` | タスクを GitHub Issue にする | GitHub のみ。`github` 拡張（導入済み） |
+| 9 | TDD | `superpowers:test-driven-development` | `tasks.md` のタスクを、テストを先に書いて実装する | `speckit-implement` の代わり |
+| 10 | TDD | `/speckit-converge` | 実装と `spec.md`・`plan.md`・`tasks.md` を突き合わせ、未実装の分を `tasks.md` に追記する | 追記があれば、9 に戻る |
+| 11 | レビュー | `superpowers:requesting-code-review` | 実装をレビューに出す | |
+
+```
+（最初に1回）constitution
+      ↓
+grill-with-docs → specify → [clarify] → plan → [checklist] → tasks → [analyze] → [github-taskstoissues]
+      ↓
+test-driven-development → converge ─(未実装あり)→ test-driven-development
+      ↓（未実装なし）
+requesting-code-review
+```
+
+[ ] は任意の工程です。
+
+### 補足
+
+- `checklist` の順序は、spec-kit の説明にある「`plan` の後」に従っています。`clarify` は `plan` の前、`analyze` は `tasks` の後で実装の前、と決まっています。
+- `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
+- `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
+
+## プラグインの導入（Claude Code）
+
+```bash
+claude plugin marketplace add j-yoshino/anvil-harness
+claude plugin install anvil-harness@anvil-marketplace --scope project
+```
+
+導入後、プロジェクトで `/anvil-harness:setup` を一度実行します。
+
+| 同梱するもの | 内容 |
+|--------------|------|
+| 依存プラグイン | mattpocock-skills、superpowers、i-have-adhd（自動で導入される） |
+| `/anvil-harness:setup` | spec-kit の初期化、`github` 拡張の追加、重なるスキルを止める `permissions.deny` の設定 |
+| `/anvil-harness:flow` | 次に呼ぶスキルを、手順の順に案内する |
+| SessionStart フック | 工程ごとの担当と「簡潔にしてはいけないもの」を、セッション開始時に渡す |
+
+制約と未確認の点です。
+- プラグインに `CLAUDE.md` は同梱できないので、フックで代替しています。
+- プラグインに `permissions.deny` は同梱できないので、`/anvil-harness:setup` でプロジェクトに書き込みます。
+- `claude-plugins-official` と `i-have-adhd` への依存が、実際に自動で導入されるかは未確認です。
+- 同梱スキルから、他プラグインのスキルを呼べるかは未確認です。
+
+## 対応エージェント
+
+| エージェント | 状態 |
+|--------------|------|
+| Claude Code | 作成予定 |
+| Codex | 作成予定 |
+| Antigravity | 作成予定 |
+
+## ステータス
+
+プラグインは作成中です。このREADMEは、作成するプラグインの方針を記したものです。

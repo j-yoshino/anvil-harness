@@ -67,6 +67,28 @@ requesting-code-review
 - `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
 
+## プラグインの導入（Claude Code）
+
+```bash
+claude plugin marketplace add j-yoshino/anvil-harness
+claude plugin install anvil-harness@anvil-marketplace --scope project
+```
+
+導入後、プロジェクトで `/anvil-harness:setup` を一度実行します。
+
+| 同梱するもの | 内容 |
+|--------------|------|
+| 依存プラグイン | mattpocock-skills、superpowers、i-have-adhd（自動で導入される） |
+| `/anvil-harness:setup` | spec-kit の初期化、`github` 拡張の追加、重なるスキルを止める `permissions.deny` の設定 |
+| `/anvil-harness:flow` | 次に呼ぶスキルを、手順の順に案内する |
+| SessionStart フック | 工程ごとの担当と「簡潔にしてはいけないもの」を、セッション開始時に渡す |
+
+制約と未確認の点です。
+- プラグインに `CLAUDE.md` は同梱できないので、フックで代替しています。
+- プラグインに `permissions.deny` は同梱できないので、`/anvil-harness:setup` でプロジェクトに書き込みます。
+- `claude-plugins-official` と `i-have-adhd` への依存が、実際に自動で導入されるかは未確認です。
+- 同梱スキルから、他プラグインのスキルを呼べるかは未確認です。
+
 ## 対応エージェント
 
 | エージェント | 状態 |

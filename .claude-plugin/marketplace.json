@@ -1,0 +1,13 @@
+{
+  "name": "anvil-marketplace",
+  "owner": { "name": "j-yoshino" },
+  "metadata": { "description": "anvil-harness の開発フロー用プラグインを配布するマーケットプレイス" },
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official", "i-have-adhd"],
+  "plugins": [
+    {
+      "name": "anvil-harness",
+      "source": "./plugins/anvil-harness",
+      "description": "要件定義 → DDD → SDD → TDD → レビューの開発フローを実行するプラグイン"
+    }
+  ]
+}

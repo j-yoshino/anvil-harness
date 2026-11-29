@@ -20,6 +20,16 @@
 - Issue 化は `$speckit-github-taskstoissues` を使う（`speckit-taskstoissues` は非推奨）。
 - `i-have-adhd` は出力スタイルのみを担当し、工程には関与しない。
 
+## 不具合修正のフロー
+
+実装に不備が見つかったときは、次の順で修正する。いずれも superpowers のスキル。
+
+1. `systematic-debugging` — 原因を特定する。原因が分かる前に、修正案を出さない。
+2. `test-driven-development` — 不具合を再現する失敗テストを先に書き、直してテストを通す。
+3. `requesting-code-review` — 修正をレビューに出す。
+
+`diagnosing-bugs`（mattpocock-skills）は使わない。原因が仕様の誤りだったときは、先に SDD の成果物（`spec.md` など）を直してから、この流れに入る。
+
 ## 簡潔にしてはいけないもの
 
 `i-have-adhd` の簡潔化は、チャットでの返答にだけ適用する。次のものは、省略せず、必要な詳しさで書く。

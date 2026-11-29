@@ -23,6 +23,50 @@
 要件定義 → DDD → SDD → TDD → レビュー
 ```
 
+## 実行手順（Claude Code）
+
+各工程で呼び出すスキルと順序です。どのスキルを使うかは [AGENTS.md](AGENTS.md) で固定しています。
+
+### 0. プロジェクトの最初に1回だけ
+
+| 順 | スキル | 内容 |
+|----|--------|------|
+| 0 | `/speckit-constitution` | 変わらない原則（用語は `GLOSSARY.md` に従う、テストファースト、工程の順序など）を憲法にする |
+
+### 機能ごとに繰り返す
+
+| 順 | 工程 | スキル | 内容 | 条件 |
+|----|------|--------|------|------|
+| 1 | 要件定義・DDD | `/grill-with-docs` | 計画を尋問し、`GLOSSARY.md` と ADR を作る | |
+| 2 | SDD | `/speckit-specify` | `grill-with-docs` で決まった内容から `spec.md` を作る | |
+| 3 | SDD | `/speckit-clarify` | 曖昧な点を質問して `spec.md` に反映する | 任意。`plan` の前に行う |
+| 4 | SDD | `/speckit-plan` | 実装計画（`plan.md`）を作る | |
+| 5 | SDD | `/speckit-checklist` | 要件の完全性・明確さを確認するチェックリストを作る | 任意。`plan` の後に行う |
+| 6 | SDD | `/speckit-tasks` | 依存順のタスク（`tasks.md`）を作る | |
+| 7 | SDD | `/speckit-analyze` | `spec.md`・`plan.md`・`tasks.md` の整合性を点検する | 任意。`tasks` の後、実装の前に行う |
+| 8 | SDD | `/speckit-github-taskstoissues` | タスクを GitHub Issue にする | GitHub のみ。`github` 拡張（導入済み） |
+| 9 | TDD | `superpowers:test-driven-development` | `tasks.md` のタスクを、テストを先に書いて実装する | `speckit-implement` の代わり |
+| 10 | TDD | `/speckit-converge` | 実装と `spec.md`・`plan.md`・`tasks.md` を突き合わせ、未実装の分を `tasks.md` に追記する | 追記があれば、9 に戻る |
+| 11 | レビュー | `superpowers:requesting-code-review` | 実装をレビューに出す | |
+
+```
+（最初に1回）constitution
+      ↓
+grill-with-docs → specify → [clarify] → plan → [checklist] → tasks → [analyze] → [github-taskstoissues]
+      ↓
+test-driven-development → converge ─(未実装あり)→ test-driven-development
+      ↓（未実装なし）
+requesting-code-review
+```
+
+[ ] は任意の工程です。
+
+### 補足
+
+- `checklist` の順序は、spec-kit の説明にある「`plan` の後」に従っています。`clarify` は `plan` の前、`analyze` は `tasks` の後で実装の前、と決まっています。
+- `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
+- `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
+
 ## 対応エージェント
 
 | エージェント | 状態 |

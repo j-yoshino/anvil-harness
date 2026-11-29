@@ -1,0 +1,12 @@
+{
+  "name": "anvil-marketplace",
+  "interface": { "displayName": "Anvil Marketplace" },
+  "plugins": [
+    {
+      "name": "anvil-harness",
+      "source": { "source": "local", "path": "./plugins/anvil-harness" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

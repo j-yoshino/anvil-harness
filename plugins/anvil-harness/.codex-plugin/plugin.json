@@ -1,0 +1,23 @@
+{
+  "name": "anvil-harness",
+  "version": "0.1.0",
+  "description": "要件定義 → DDD → SDD → TDD → レビューの開発フローを、mattpocock-skills・spec-kit・superpowers に割り当てて実行するプラグイン",
+  "author": { "name": "j-yoshino" },
+  "homepage": "https://github.com/j-yoshino/anvil-harness",
+  "repository": "https://github.com/j-yoshino/anvil-harness",
+  "skills": "./codex/skills/",
+  "interface": {
+    "displayName": "Anvil Harness",
+    "shortDescription": "要件定義からレビューまでの開発フローを実行する",
+    "longDescription": "要件定義 → DDD → SDD → TDD → レビューの開発フローを、mattpocock-skills・spec-kit・superpowers に割り当てて実行します。setup で初期設定を行い、flow で次に呼ぶスキルを案内します。",
+    "developerName": "j-yoshino",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "anvil-harness の初期設定をして",
+      "次に何をすればいいか教えて"
+    ],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

@@ -98,12 +98,35 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 | [obra/superpowers](https://github.com/obra/superpowers) | TDD・レビュー |
 | [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) | チャットでの出力スタイル |
 
+## プラグインの導入（Codex）
+
+```bash
+codex plugin marketplace add j-yoshino/anvil-harness
+```
+
+その後、`/plugins` から `anvil-harness` を導入し、プロジェクトで `$anvil-setup` を一度実行します。
+
+| 同梱するもの | 内容 |
+|--------------|------|
+| `$anvil-setup` | 依存プラグインの確認、spec-kit の初期化（`--integration codex`）、`github` 拡張の追加、開発フローの規則の `AGENTS.md` への追記、重なるスキルの無効化（`.codex/config.toml`） |
+| `$anvil-flow` | 次に呼ぶスキルを、手順の順に案内する |
+
+Claude Code 用との違いです。
+- 依存プラグインは自動で導入されません。`$anvil-setup` が、導入方法を案内します。
+- 常時読み込む指示は、フックではなく `AGENTS.md` への追記で渡します。
+- スキルは `$スキル名` で呼びます。
+
+未確認の点です。
+- Codex がインストールされていないため、プラグインの読み込みと動作は確認できていません。
+- マニフェストと `config.toml` の書式は、公式ドキュメントの要約から作っています。
+- `codex plugin add` の書式は、公式ドキュメントに記載がなく、mattpocock/skills の案内に従っています。
+
 ## 対応エージェント
 
 | エージェント | 状態 |
 |--------------|------|
-| Claude Code | 作成予定 |
-| Codex | 作成予定 |
+| Claude Code | 作成済み |
+| Codex | 作成済み（動作は未確認） |
 | Antigravity | 作成予定 |
 
 ## ステータス

@@ -1,0 +1,15 @@
+{
+  "name": "anvil-harness",
+  "displayName": "Anvil Harness",
+  "version": "0.1.0",
+  "description": "要件定義 → DDD → SDD → TDD → レビューの開発フローを、mattpocock-skills・spec-kit・superpowers に割り当てて実行する",
+  "suggestedPrompts": [
+    "anvil-harness の初期設定をして",
+    "次に何をすればいいか教えて"
+  ],
+  "category": "Developer Tools",
+  "keywords": ["workflow", "ddd", "sdd", "tdd", "review", "spec-kit"],
+  "author": { "name": "j-yoshino" },
+  "homepage": "https://github.com/j-yoshino/anvil-harness",
+  "repository": "https://github.com/j-yoshino/anvil-harness"
+}

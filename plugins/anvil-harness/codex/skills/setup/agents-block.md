@@ -1,0 +1,31 @@
+# 開発フロー
+
+導入済みの複数のプラグインでスキルが重なるため、工程ごとに使うスキルを固定する。
+工程の順序は「要件定義 → DDD → SDD → TDD → レビュー」。スキルは `$スキル名` で呼ぶ。
+
+| 工程 | 使うもの | 使わないもの |
+|------|----------|--------------|
+| 要件定義 | mattpocock-skills（`grill-with-docs`、`research`） | brainstorming（superpowers） |
+| DDD | mattpocock-skills（`grill-with-docs` で用語集・ADR を作成、`codebase-design`） | — |
+| SDD | spec-kit（`speckit-constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze`） | writing-plans、executing-plans（superpowers）、to-spec、to-tickets（mattpocock-skills） |
+| TDD | superpowers（`test-driven-development`、`subagent-driven-development`、`systematic-debugging`） | tdd、diagnosing-bugs、implement、implement-spec（mattpocock-skills） |
+| レビュー | superpowers（`requesting-code-review`、`verification-before-completion`） | code-review（mattpocock-skills） |
+
+## ルール
+
+- 各工程は、表の「使うもの」だけで進める。「使わないもの」は、ユーザーが明示した場合を除いて起動しない。
+- 前の工程の成果物（要件、用語集・ADR、`spec.md`・`plan.md`・`tasks.md`）を、次の工程の入力にする。
+- `grill-with-docs` が終わったら `$speckit-specify` を呼ぶ。その際、尋問で決まった内容の要約と、`GLOSSARY.md`・ADR のパスを渡す。`spec.md` では用語集の用語だけを使い、決着していない点は `$speckit-clarify` で解消する。
+- `speckit-implement` は使わず、`test-driven-development`（superpowers）が肩代わりする。`tasks.md` の各タスクは、テストを先に書いてから実装する（Red → Green → Refactor）。実装後は `$speckit-converge` で未実装の分を確認し、追記があれば実装に戻る。
+- Issue 化は `$speckit-github-taskstoissues` を使う（`speckit-taskstoissues` は非推奨）。
+- `i-have-adhd` は出力スタイルのみを担当し、工程には関与しない。
+
+## 簡潔にしてはいけないもの
+
+`i-have-adhd` の簡潔化は、チャットでの返答にだけ適用する。次のものは、省略せず、必要な詳しさで書く。
+
+- 成果物: `spec.md`、`plan.md`、`tasks.md`、`GLOSSARY.md`、ADR、`constitution.md`、README
+- コード、コードコメント、テスト名、コミットメッセージ、PR 本文
+- レビューの指摘（箇所、原因、修正案、重要度）
+- 警告、破壊的操作の確認、失敗したテストや検証結果の報告
+- 前提、制約、決まっていない点（決まっていないことは、決まっていないと明記する）

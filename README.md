@@ -89,6 +89,15 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 - `claude-plugins-official` と `i-have-adhd` への依存が、実際に自動で導入されるかは未確認です。
 - 同梱スキルから、他プラグインのスキルを呼べるかは未確認です。
 
+## 使用しているリポジトリ
+
+| リポジトリ | 担当する工程・役割 |
+|------------|--------------------|
+| [mattpocock/skills](https://github.com/mattpocock/skills) | 要件定義・DDD（`grill-with-docs` など） |
+| [github/spec-kit](https://github.com/github/spec-kit) | SDD（`speckit-*`） |
+| [obra/superpowers](https://github.com/obra/superpowers) | TDD・レビュー |
+| [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) | チャットでの出力スタイル |
+
 ## 対応エージェント
 
 | エージェント | 状態 |

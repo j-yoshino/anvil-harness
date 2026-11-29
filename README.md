@@ -83,11 +83,9 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 | `/anvil-harness:flow` | 次に呼ぶスキルを、手順の順に案内する |
 | SessionStart フック | 工程ごとの担当と「簡潔にしてはいけないもの」を、セッション開始時に渡す |
 
-制約と未確認の点です。
+制約です。
 - プラグインに `CLAUDE.md` は同梱できないので、フックで代替しています。
 - プラグインに `permissions.deny` は同梱できないので、`/anvil-harness:setup` でプロジェクトに書き込みます。
-- `claude-plugins-official` と `i-have-adhd` への依存が、実際に自動で導入されるかは未確認です。
-- 同梱スキルから、他プラグインのスキルを呼べるかは未確認です。
 
 ## 使用しているリポジトリ
 
@@ -150,10 +148,10 @@ Claude Code・Codex 用との違いです。
 
 | エージェント | 状態 |
 |--------------|------|
-| Claude Code | 作成済み |
+| Claude Code | 動作確認済み |
 | Codex | 作成済み（動作は未確認） |
 | Antigravity | 作成済み（動作は未確認） |
 
 ## ステータス
 
-プラグインは作成中です。このREADMEは、作成するプラグインの方針を記したものです。
+Claude Code 用は動作を確認済みです。Codex 用と Antigravity 用は作成済みですが、動作は確認できていません。

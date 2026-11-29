@@ -67,6 +67,23 @@ requesting-code-review
 - `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
 
+## 不具合修正のフロー
+
+実装に不備が見つかったときは、次の順で修正します。いずれも superpowers のスキルです。
+
+| 順 | スキル | 内容 |
+|----|--------|------|
+| 1 | `superpowers:systematic-debugging` | 原因を特定する。原因が分かる前に、修正案を出さない |
+| 2 | `superpowers:test-driven-development` | 不具合を再現する失敗テストを先に書き、直してテストを通す |
+| 3 | `superpowers:requesting-code-review` | 修正をレビューに出す |
+
+```
+systematic-debugging → test-driven-development → requesting-code-review
+```
+
+- `mattpocock-skills:diagnosing-bugs` は使いません（`deny` で止めています）。
+- 不具合の原因が仕様の誤りだったときは、先に SDD の成果物（`spec.md` など）を直してから、この流れに入ります。
+
 ## プラグインの導入（Claude Code）
 
 ```bash

@@ -121,13 +121,38 @@ Claude Code 用との違いです。
 - マニフェストと `config.toml` の書式は、公式ドキュメントの要約から作っています。
 - `codex plugin add` の書式は、公式ドキュメントに記載がなく、mattpocock/skills の案内に従っています。
 
+## プラグインの導入（Antigravity）
+
+```bash
+agy plugin install https://github.com/j-yoshino/anvil-harness
+```
+
+導入後、プロジェクトで `anvil-setup` を一度実行します。
+
+| 同梱するもの | 内容 |
+|--------------|------|
+| `rules/AGENTS.md` | 工程ごとの担当と「簡潔にしてはいけないもの」を、常時読み込むルールとして渡す |
+| `anvil-setup` | 依存プラグインの確認、spec-kit の初期化（`--integration agy`）、`github` 拡張の追加 |
+| `anvil-flow` | 次に呼ぶスキルを、手順の順に案内する |
+
+Claude Code・Codex 用との違いです。
+- リポジトリのルートが、そのままプラグインになります（`.antigravity-plugin/plugin.json`、`skills/`、`rules/`）。
+- 依存プラグインは自動で導入されません。`anvil-setup` が、導入方法を案内します。
+- 重なるスキルを無効にする方法は確認できておらず、`rules/AGENTS.md` の指示だけで止めています。
+
+未確認の点です。
+- `agy` がインストールされていないため、プラグインの読み込みと動作は確認できていません。
+- 常時読み込みのルール（`rules/AGENTS.md`）の仕様は、superpowers の設計文書に記載された `agy` 1.3.1 の調査結果に基づきます。
+- ロゴ（512×512 の PNG）は未作成です。
+- mattpocock-skills を `agy` に導入する手順は、公式の案内にありません。
+
 ## 対応エージェント
 
 | エージェント | 状態 |
 |--------------|------|
 | Claude Code | 作成済み |
 | Codex | 作成済み（動作は未確認） |
-| Antigravity | 作成予定 |
+| Antigravity | 作成済み（動作は未確認） |
 
 ## ステータス
 

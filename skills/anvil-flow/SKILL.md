@@ -25,6 +25,8 @@ description: anvil-harness の開発フロー（要件定義 → DDD → SDD →
 9. `test-driven-development`（superpowers）— `tasks.md` のタスクを、テストを先に書いて実装する。
 10. `speckit-converge` — 実装と仕様・計画・タスクを突き合わせる。`tasks.md` に追記があれば、手順9に戻る。
 11. `requesting-code-review`（superpowers）— レビューに出す。
+12. `improve-codebase-architecture`（任意）— 機能がまとまったあと、設計の見直し候補を HTML レポートで出す。直すと決めたら、`tasks.md` に追記して手順9に戻る（手順11のレビューも再度行う）。
+13. `retro`（任意）— セッションを振り返り、AGENTS.md や自動チェックなど、エージェントの環境の改善案を出す。反映はユーザーの承認後。
 
 ## 案内のしかた
 

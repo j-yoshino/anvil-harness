@@ -48,6 +48,8 @@
 | 9 | TDD | `superpowers:test-driven-development` | `tasks.md` のタスクを、テストを先に書いて実装する | `speckit-implement` の代わり |
 | 10 | TDD | `/speckit-converge` | 実装と `spec.md`・`plan.md`・`tasks.md` を突き合わせ、未実装の分を `tasks.md` に追記する | 追記があれば、9 に戻る |
 | 11 | レビュー | `superpowers:requesting-code-review` | 実装をレビューに出す | |
+| 12 | 仕上げ | `/improve-codebase-architecture` | 設計の見直し候補を HTML レポートで出し、選んだ候補を質問で詰める | 任意。レビューの後。直すと決めたら、`tasks.md` に追記して 9 に戻る |
+| 13 | 仕上げ | `/retro` | セッションを振り返り、AGENTS.md や自動チェックなど、エージェントの環境の改善案を出す | 任意。反映はユーザーの承認後 |
 
 ```
 （最初に1回）constitution
@@ -57,6 +59,10 @@ grill-with-docs → specify → [clarify] → plan → [checklist] → tasks →
 test-driven-development → converge ─(未実装あり)→ test-driven-development
       ↓（未実装なし）
 requesting-code-review
+      ↓
+[improve-codebase-architecture] ─(直すと決めたら)→ tasks.md に追記して test-driven-development へ
+      ↓
+[retro]
 ```
 
 [ ] は任意の工程です。
@@ -66,6 +72,8 @@ requesting-code-review
 - `checklist` の順序は、spec-kit の説明にある「`plan` の後」に従っています。`clarify` は `plan` の前、`analyze` は `tasks` の後で実装の前、と決まっています。
 - `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
+- 12・13 の `improve-codebase-architecture` と `retro` は mattpocock-skills のスキルで、ユーザーが必要と判断したときだけ呼びます。`improve-codebase-architecture` は最初に `GLOSSARY.md` と ADR を読むので、`grill-with-docs` で用語集を作ってから使います。
+- この2つは内部で `grilling` と `domain-modeling` を呼ぶため、この2つを `deny` に入れないでください。
 
 ## 不具合修正のフロー
 

@@ -1,6 +1,6 @@
 {
   "name": "anvil-harness",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": { "name": "j-yoshino" },
   "description": "要件定義 → DDD → SDD → TDD → レビューの開発フローを、mattpocock-skills・spec-kit・superpowers に割り当てて実行するプラグイン",
   "dependencies": [

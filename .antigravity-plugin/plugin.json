@@ -1,7 +1,7 @@
 {
   "name": "anvil-harness",
   "displayName": "Anvil Harness",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "要件定義 → DDD → SDD → TDD → レビューの開発フローを、mattpocock-skills・spec-kit・superpowers に割り当てて実行する",
   "suggestedPrompts": [
     "anvil-harness の初期設定をして",

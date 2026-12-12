@@ -21,7 +21,6 @@
 - Issue 化は `speckit-github-taskstoissues` を使う（`speckit-taskstoissues` は非推奨）。
 - 「仕上げ」の `improve-codebase-architecture` と `retro`（mattpocock-skills）は、レビューの後に、ユーザーが必要と判断したときだけ呼ぶ。どちらも内部で `grilling` と `domain-modeling` を呼ぶので、この2つは止めない。
 - `improve-codebase-architecture` で直すと決めた内容は、`tasks.md` に追記してから、`test-driven-development`（superpowers）で実装する。`retro` の改善案は、ユーザーの承認を得てから、AGENTS.md などに反映する。
-- `i-have-adhd` は出力スタイルのみを担当し、工程には関与しない。
 
 ## 不具合修正のフロー
 
@@ -35,7 +34,7 @@
 
 ## 簡潔にしてはいけないもの
 
-`i-have-adhd` の簡潔化は、チャットでの返答にだけ適用する。次のものは、省略せず、必要な詳しさで書く。
+返答を簡潔にする指示（個人設定など）は、チャットでの返答にだけ適用する。次のものは、省略せず、必要な詳しさで書く。
 
 - 成果物: `spec.md`、`plan.md`、`tasks.md`、`GLOSSARY.md`、ADR、`constitution.md`、README
 - コード、コードコメント、テスト名、コミットメッセージ、PR 本文

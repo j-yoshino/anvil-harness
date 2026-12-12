@@ -22,8 +22,7 @@
   "disableWorkflows": false,
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "i-have-adhd@i-have-adhd": true
+    "superpowers@claude-plugins-official": true
   },
   "language": "japanese",
   "effortLevel": "medium",

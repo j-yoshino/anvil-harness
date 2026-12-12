@@ -87,6 +87,14 @@ name = "implement-spec"
 enabled = false
 
 [[skills.config]]
+name = "pr"
+enabled = false
+
+[[skills.config]]
+name = "wayfinder"
+enabled = false
+
+[[skills.config]]
 name = "speckit-taskstoissues"
 enabled = false
 ```

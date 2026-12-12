@@ -1,0 +1,117 @@
+{
+  "upstream": {
+    "kind": "plugin",
+    "title": "obra/superpowers",
+    "repo": "obra/superpowers",
+    "pluginName": "superpowers",
+    "marketplace": {
+      "repo": "anthropics/claude-plugins-official",
+      "path": ".claude-plugin/marketplace.json"
+    }
+  },
+  "statusMeaning": {
+    "use": "工程で使う。本文が変わったら、フローとの整合を確認する",
+    "internal": "他の仕組みが内部で使う。止めない。本文が変わったら確認する",
+    "deny": "工程と重なるので、permissions.deny で止める",
+    "ignore": "使わない（確認済み）。自動で呼ばれるようになったら確認する"
+  },
+  "checkedAt": "2026-12-12",
+  "checkedVersion": "7.1.0",
+  "skills": {
+    "test-driven-development": {
+      "status": "use",
+      "phase": "TDD・不具合修正",
+      "reason": "テストを先に書いて実装する（Red → Green → Refactor）。speckit-implement の代わり",
+      "hash": "sha256:64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+      "manualOnly": false
+    },
+    "subagent-driven-development": {
+      "status": "use",
+      "phase": "TDD",
+      "reason": "tasks.md のタスクを、サブエージェントで実装する",
+      "hash": "sha256:f1fb1d55d7d3b98b35c6991851fbdcb8183ea9c72fa95e87513e3e643eb6d25c",
+      "manualOnly": false
+    },
+    "systematic-debugging": {
+      "status": "use",
+      "phase": "TDD・不具合修正",
+      "reason": "原因を特定してから直す。不具合修正のフローの最初",
+      "hash": "sha256:4dde5f76c1be1fa303299b7396dfe628ea91ed46e77287886894192647ef7ea8",
+      "manualOnly": false
+    },
+    "requesting-code-review": {
+      "status": "use",
+      "phase": "レビュー・不具合修正",
+      "reason": "実装をレビューに出す",
+      "hash": "sha256:945314838339f49893344b64a86a3efc6cefba961a369595d46d7c16ca82d331",
+      "manualOnly": false
+    },
+    "verification-before-completion": {
+      "status": "use",
+      "phase": "レビュー",
+      "reason": "完了と言う前に、検証コマンドを実行して結果を確認する",
+      "hash": "sha256:2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "manualOnly": false
+    },
+    "using-superpowers": {
+      "status": "internal",
+      "reason": "セッション開始時に注入される、スキルの使い方の案内。止めない",
+      "hash": "sha256:82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba",
+      "manualOnly": false
+    },
+    "brainstorming": {
+      "status": "deny",
+      "reason": "要件定義（grill-with-docs）と重なる",
+      "hash": "sha256:76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3",
+      "manualOnly": false
+    },
+    "writing-plans": {
+      "status": "deny",
+      "reason": "SDD（spec-kit の plan・tasks）と重なる",
+      "hash": "sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b",
+      "manualOnly": false
+    },
+    "executing-plans": {
+      "status": "deny",
+      "reason": "SDD（spec-kit の tasks）と、TDD の実装と重なる",
+      "hash": "sha256:a567f05258a0613e5dce5f00c4e56a0d1be10f58278f8de0855365135890f45e",
+      "manualOnly": false
+    },
+    "finishing-a-development-branch": {
+      "status": "ignore",
+      "reason": "実装後に、ブランチの統合方法（マージ・PR・破棄）を提案しうる。コミット・PR・マージはユーザーの指示でだけ行う運用と食い違う可能性があるが、未確認",
+      "hash": "sha256:7824c297fbe22e14d21d7622c7ebdc24c23aac3e2887762586ab2de860a8f9b9",
+      "manualOnly": false
+    },
+    "using-git-worktrees": {
+      "status": "ignore",
+      "reason": "機能の開発開始時に、worktree を作りうる。このリポジトリは feature/* ブランチで運用しているので、食い違う可能性があるが、未確認",
+      "hash": "sha256:6bbbcfc3efe0babb016239d0a9faa487a5dc4714e4a20f45994c19950a3ecdd0",
+      "manualOnly": false
+    },
+    "receiving-code-review": {
+      "status": "ignore",
+      "reason": "レビュー指摘への対応の作法。フローには載せていないが、自動で呼ばれても衝突しない",
+      "hash": "sha256:091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+      "manualOnly": false
+    },
+    "dispatching-parallel-agents": {
+      "status": "ignore",
+      "reason": "独立した複数タスクの並列化。フローと重ならない",
+      "hash": "sha256:1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+      "manualOnly": false
+    },
+    "writing-skills": {
+      "status": "ignore",
+      "reason": "スキルを作る・直すときの作法。フローと重ならない",
+      "hash": "sha256:cbcc3623470fe1a73b81c5f67fd61856e7fe9318129661949355976872bab233",
+      "manualOnly": false
+    },
+    "diagnosing-superpowers": {
+      "status": "ignore",
+      "reason": "superpowers 自身の不具合の調査。フローと重ならない",
+      "hash": "sha256:ab305a571efeeaf0273c2401328e8ab87caf99747664360da4b420846260b601",
+      "manualOnly": false
+    }
+  }
+}

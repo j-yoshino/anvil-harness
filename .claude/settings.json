@@ -15,8 +15,7 @@
       "Skill(mattpocock-skills:to-spec)",
       "Skill(mattpocock-skills:to-tickets)",
       "Skill(mattpocock-skills:implement)",
-      "Skill(mattpocock-skills:implement-spec)",
-      "Skill(speckit-taskstoissues)"
+      "Skill(mattpocock-skills:implement-spec)"
     ]
   },
   "model": "sonnet",

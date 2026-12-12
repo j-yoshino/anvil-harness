@@ -103,7 +103,7 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 
 | 同梱するもの | 内容 |
 |--------------|------|
-| 依存プラグイン | mattpocock-skills、superpowers、i-have-adhd（自動で導入される） |
+| 依存プラグイン | mattpocock-skills、superpowers（自動で導入される） |
 | `/anvil-harness:setup` | spec-kit の初期化、`github` 拡張の追加、重なるスキルを止める `permissions.deny` の設定 |
 | `/anvil-harness:flow` | 次に呼ぶスキルを、手順の順に案内する |
 | SessionStart フック | 工程ごとの担当と「簡潔にしてはいけないもの」を、セッション開始時に渡す |
@@ -119,7 +119,6 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 | [mattpocock/skills](https://github.com/mattpocock/skills) | 要件定義・DDD（`grill-with-docs` など） |
 | [github/spec-kit](https://github.com/github/spec-kit) | SDD（`speckit-*`） |
 | [obra/superpowers](https://github.com/obra/superpowers) | TDD・レビュー |
-| [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) | チャットでの出力スタイル |
 
 ## プラグインの導入（Codex）
 

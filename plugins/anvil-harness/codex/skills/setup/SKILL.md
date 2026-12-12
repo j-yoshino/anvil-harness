@@ -10,13 +10,12 @@ Codex のプラグインには、`AGENTS.md` 相当の常時読み込み指示�
 
 ## 1. 依存プラグインの確認
 
-次の3つが導入されているか、ユーザーに確認する。足りないものは、導入方法を案内する（自動では導入しない）。
+次の2つが導入されているか、ユーザーに確認する。足りないものは、導入方法を案内する（自動では導入しない）。
 
 | プラグイン | 導入方法 |
 |------------|----------|
 | mattpocock-skills | `codex plugin marketplace add mattpocock/skills` の後、`codex plugin add mattpocock-skills@mattpocock` |
 | superpowers | `/plugins` で `superpowers` を検索して `Install Plugin` |
-| i-have-adhd | リポジトリの案内に従う: https://github.com/ayghri/i-have-adhd |
 
 ## 2. spec-kit の初期化
 

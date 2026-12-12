@@ -10,12 +10,11 @@ description: anvil-harness を使うプロジェクトの初期設定を行う�
 
 ## 1. 依存プラグインの確認
 
-次の3つが導入されているか、ユーザーに確認する。足りないものは、導入方法を案内する（自動では導入しない）。
+次の2つが導入されているか、ユーザーに確認する。足りないものは、導入方法を案内する（自動では導入しない）。
 
 | プラグイン | 導入方法 |
 |------------|----------|
 | superpowers | `agy plugin install https://github.com/obra/superpowers` |
-| i-have-adhd | `agy plugin install https://github.com/ayghri/i-have-adhd` |
 | mattpocock-skills | `agy` 向けの手順は、公式の案内に記載がない。Gemini CLI 向けの `gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering` が使える可能性があるが、未確認。ユーザーに確認してから実行する |
 
 ## 2. spec-kit の初期化

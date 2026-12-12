@@ -2,7 +2,7 @@
   "name": "anvil-marketplace",
   "owner": { "name": "j-yoshino" },
   "metadata": { "description": "anvil-harness の開発フロー用プラグインを配布するマーケットプレイス" },
-  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official", "i-have-adhd"],
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
   "plugins": [
     {
       "name": "anvil-harness",

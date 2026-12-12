@@ -120,6 +120,55 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 | [github/spec-kit](https://github.com/github/spec-kit) | SDD（`speckit-*`） |
 | [obra/superpowers](https://github.com/obra/superpowers) | TDD・レビュー |
 
+## 上流の更新への対応
+
+依存するリポジトリは、スキルを増やしたり、改名したり、中身を変えたりします。フローが壊れるのは版番号が変わったときではなく、こうした変化のときです。
+そこで、上流の全スキル・コマンドを「台帳」に分類し、上流との差分を定期的に確認します。
+
+### 台帳
+
+| 台帳 | 対象 | 記録するもの |
+|------|------|--------------|
+| [docs/upstream/mattpocock-skills.json](docs/upstream/mattpocock-skills.json) | mattpocock/skills の全スキル | 区分、理由、`SKILL.md` のハッシュ、手動専用かどうか |
+| [docs/upstream/superpowers.json](docs/upstream/superpowers.json) | obra/superpowers の全スキル | 区分、理由、`SKILL.md` のハッシュ、手動専用かどうか |
+| [docs/upstream/spec-kit.json](docs/upstream/spec-kit.json) | github/spec-kit のコマンド（`speckit-<name>`）と、同梱の拡張（`ext:<dir>`） | 区分、理由、ファイルのハッシュ、確認した版 |
+
+| 区分 | 意味 |
+|------|------|
+| `use` | 工程で使う |
+| `internal` | 他のスキルが内部で呼ぶ。止めない |
+| `deny` | 工程と重なるので、`permissions.deny` で止める |
+| `ignore` | 使わない（確認済み） |
+
+### 確認
+
+```bash
+node scripts/check-upstream.mjs
+```
+
+次の差分を報告します。`gh` コマンドが要ります。終了コードは、0 = 差分なし、1 = 差分あり（対応が必要）、2 = 確認そのものに失敗（`gh` の失敗など）です。
+
+| 差分 | 意味 |
+|------|------|
+| 新しいスキル | 台帳にありません。区分を決めて追記します |
+| 上流から消えたスキル | 削除または改名です。各文書の参照を直します |
+| 本文が変わったスキル（`use`・`internal`） | 中身を読み、フローの記述と合っているか確認します |
+| 呼び出し方が変わったスキル | 手動専用かどうかが変わったもの（`deny` を除く）を出します。手動専用でなくなったものは、自動で呼ばれて衝突しないか確認します |
+| `deny` の不一致 | 台帳の「止める」と、`.claude/settings.json` の `permissions.deny` がずれています |
+
+確認して問題なければ、`node scripts/check-upstream.mjs --refresh` で台帳のハッシュを更新します。区分は自動では変えません。
+
+### 自動実行
+
+[.github/workflows/upstream-check.yml](.github/workflows/upstream-check.yml) が、週1回（月曜）と手動実行のときに確認し、差分があれば（終了コード 1）Issue を立てます。確認そのものに失敗したとき（終了コード 2）は、Issue を立てず、ジョブを失敗にします。PR と push のたびに、確認ロジックのテスト（`node --test tests/*.test.mjs`）も実行します。
+
+制約です。
+- 公式マーケットプレイス（`claude-plugins-official`）は、mattpocock-skills を特定のコミットに固定しています。台帳のハッシュは上流の main のものなので、利用者に届く内容とは、本文が少し違うことがあります。違いは、確認の最後に参考として出します。
+- spec-kit の台帳は、最新リリースの内容と突き合わせます。確認の最後に、最新リリースの版と、このリポジトリの spec-kit の版を並べて出します（版の違いだけでは失敗にしません）。同梱の拡張は、入れない限り使われないので、`extension.yml` のハッシュだけを見ます。
+- superpowers も、公式マーケットプレイスが固定したコミットを配布しています。台帳は main の内容なので、確認の最後に、main と固定コミットの版・内容の違いを出します。
+- 台帳の対象は、mattpocock-skills、superpowers、spec-kit の3つです。`i-have-adhd` は依存から外したので、対象にしません。
+- Actions の自動実行は、まだ動かして確認できていません（`main` に入れてから手動実行で確かめます）。
+
 ## プラグインの導入（Codex）
 
 ```bash

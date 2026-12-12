@@ -211,3 +211,60 @@ test("resolveSkillDirs は skills が無ければ、skills/ 直下のディレ�
   ];
   assert.deepEqual(resolveSkillDirs({}, listing), ["skills/brainstorming", "skills/writing-plans"]);
 });
+
+// --- レビュー指摘への対応 ---
+test("parseSkill は name が無い frontmatter を拒否する", () => {
+  assert.throws(() => parseSkill("---\ndescription: x\n---\n本文"), /name/);
+});
+
+import { applyRefresh } from "../scripts/lib/upstream.mjs";
+
+const REFRESH_OPTS = { date: "2026-12-12", version: "v9.9.9" };
+const baseLedger = () => ({
+  checkedAt: null,
+  checkedVersion: null,
+  skills: {
+    retro: { status: "use", reason: "r", hash: "old", manualOnly: true },
+    tdd: { status: "deny", reason: "t", hash: "old2", manualOnly: false },
+    gone: { status: "ignore", reason: "g", hash: "oldg", manualOnly: true },
+  },
+});
+
+test("applyRefresh はハッシュと manualOnly を上流の値に更新する", () => {
+  const r = applyRefresh(baseLedger(), { retro: up("new", false), tdd: up("new2", true) }, REFRESH_OPTS);
+  assert.deepEqual([r.skills.retro.hash, r.skills.retro.manualOnly], ["new", false]);
+  assert.deepEqual([r.skills.tdd.hash, r.skills.tdd.manualOnly], ["new2", true]);
+});
+
+test("applyRefresh は区分（status）と理由を変えない", () => {
+  const r = applyRefresh(baseLedger(), { retro: up("new"), tdd: up("new2") }, REFRESH_OPTS);
+  assert.deepEqual([r.skills.retro.status, r.skills.retro.reason], ["use", "r"]);
+  assert.deepEqual([r.skills.tdd.status, r.skills.tdd.reason], ["deny", "t"]);
+});
+
+test("applyRefresh は台帳にない上流スキルを追加しない（区分を決めるのは人間）", () => {
+  const r = applyRefresh(baseLedger(), { retro: up("n"), tdd: up("n"), brandnew: up("x") }, REFRESH_OPTS);
+  assert.equal("brandnew" in r.skills, false);
+});
+
+test("applyRefresh は上流から消えたスキルの台帳エントリを残す", () => {
+  const r = applyRefresh(baseLedger(), { retro: up("n"), tdd: up("n") }, REFRESH_OPTS);
+  assert.deepEqual(r.skills.gone, baseLedger().skills.gone);
+});
+
+test("applyRefresh は確認日と、版が分かれば確認した版を記録する", () => {
+  const r = applyRefresh(baseLedger(), { retro: up("n"), tdd: up("n") }, REFRESH_OPTS);
+  assert.deepEqual([r.checkedAt, r.checkedVersion], ["2026-12-12", "v9.9.9"]);
+});
+
+test("applyRefresh は版が不明（null）のとき、確認した版を上書きしない", () => {
+  const ledger = { ...baseLedger(), checkedVersion: "v1.0.0" };
+  const r = applyRefresh(ledger, { retro: up("n"), tdd: up("n") }, { date: "2026-12-12", version: null });
+  assert.equal(r.checkedVersion, "v1.0.0");
+});
+
+test("applyRefresh は渡された台帳を書き換えない", () => {
+  const ledger = baseLedger();
+  applyRefresh(ledger, { retro: up("new"), tdd: up("new2") }, REFRESH_OPTS);
+  assert.deepEqual(ledger, baseLedger());
+});

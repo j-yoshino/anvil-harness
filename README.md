@@ -146,21 +146,21 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 node scripts/check-upstream.mjs
 ```
 
-次の差分を報告し、あれば終了コード 1 で終わります。`gh` コマンドが要ります。
+次の差分を報告します。`gh` コマンドが要ります。終了コードは、0 = 差分なし、1 = 差分あり（対応が必要）、2 = 確認そのものに失敗（`gh` の失敗など）です。
 
 | 差分 | 意味 |
 |------|------|
 | 新しいスキル | 台帳にありません。区分を決めて追記します |
 | 上流から消えたスキル | 削除または改名です。各文書の参照を直します |
 | 本文が変わったスキル（`use`・`internal`） | 中身を読み、フローの記述と合っているか確認します |
-| 呼び出し方が変わったスキル | 手動専用でなくなったものは、自動で呼ばれて衝突しないか確認します |
+| 呼び出し方が変わったスキル | 手動専用かどうかが変わったもの（`deny` を除く）を出します。手動専用でなくなったものは、自動で呼ばれて衝突しないか確認します |
 | `deny` の不一致 | 台帳の「止める」と、`.claude/settings.json` の `permissions.deny` がずれています |
 
 確認して問題なければ、`node scripts/check-upstream.mjs --refresh` で台帳のハッシュを更新します。区分は自動では変えません。
 
 ### 自動実行
 
-[.github/workflows/upstream-check.yml](.github/workflows/upstream-check.yml) が、週1回（月曜）と手動実行のときに確認し、差分があれば Issue を立てます。PR と push のたびに、確認ロジックのテスト（`node --test tests/*.test.mjs`）も実行します。
+[.github/workflows/upstream-check.yml](.github/workflows/upstream-check.yml) が、週1回（月曜）と手動実行のときに確認し、差分があれば（終了コード 1）Issue を立てます。確認そのものに失敗したとき（終了コード 2）は、Issue を立てず、ジョブを失敗にします。PR と push のたびに、確認ロジックのテスト（`node --test tests/*.test.mjs`）も実行します。
 
 制約です。
 - 公式マーケットプレイス（`claude-plugins-official`）は、mattpocock-skills を特定のコミットに固定しています。台帳のハッシュは上流の main のものなので、利用者に届く内容とは、本文が少し違うことがあります。違いは、確認の最後に参考として出します。

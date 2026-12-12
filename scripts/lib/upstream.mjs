@@ -9,6 +9,7 @@ export function parseSkill(text) {
     const kv = line.match(/^([\w-]+):\s*(.*)$/);
     if (kv) fields[kv[1]] = kv[2].replace(/^"(.*)"$/, "$1");
   }
+  if (!fields.name) throw new Error("frontmatter に name がありません");
   return {
     name: fields.name,
     description: fields.description,
@@ -92,4 +93,22 @@ export function renderReport({ diff, deny }) {
 export function resolveSkillDirs(manifest, defaultListing) {
   if (Array.isArray(manifest.skills)) return manifest.skills.map((d) => d.replace(/^\.\//, ""));
   return defaultListing.filter((e) => e.type === "dir").map((e) => e.path);
+}
+
+// --refresh の結果を作る。確認済みの差分だけを台帳に反映する。
+//   更新するのは、台帳にあるスキルのハッシュと manualOnly、確認日、（分かれば）確認した版。
+//   区分（status）と理由は変えない。台帳にない新スキルは追加しない（区分を決めるのは人間）。
+//   上流から消えたスキルのエントリは残す（報告し続けるため）。渡された台帳は書き換えない。
+export function applyRefresh(ledger, upstream, { date, version }) {
+  const skills = {};
+  for (const [name, entry] of Object.entries(ledger.skills)) {
+    const up = upstream[name];
+    skills[name] = up ? { ...entry, hash: up.hash, manualOnly: up.manualOnly } : { ...entry };
+  }
+  return {
+    ...ledger,
+    checkedAt: date,
+    ...(version ? { checkedVersion: version } : {}),
+    skills,
+  };
 }

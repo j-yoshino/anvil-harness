@@ -22,6 +22,7 @@ import {
   speckitSkillName,
   speckitExtensionName,
   resolveSkillDirs,
+  applyRefresh,
 } from "./lib/upstream.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -118,37 +119,63 @@ function inspect(ledger, denyList) {
   throw new Error(`未対応の kind: ${kind}`);
 }
 
-const refresh = process.argv.includes("--refresh");
-const denyList = JSON.parse(readFileSync(settingsPath, "utf8")).permissions?.deny ?? [];
-const files = readdirSync(ledgerDir).filter((f) => f.endsWith(".json")).sort();
+// 参考情報は、取れなくても確認そのものは失敗にしない（理由を1行出す）。
+const safeNotes = (r) => {
+  try {
+    return r.notes();
+  } catch (e) {
+    return [`参考情報を取得できませんでした: ${String(e.message).split("\n")[0]}`];
+  }
+};
 
-let failed = false;
-const blocks = [];
-for (const file of files) {
-  const path = join(ledgerDir, file);
-  const ledger = JSON.parse(readFileSync(path, "utf8"));
-  const r = inspect(ledger, denyList);
-  let diff = diffLedger(ledger, r.upstream);
+// 終了コード: 0 = 差分なし、1 = 差分あり（対応が必要）、2 = 確認そのものに失敗（gh の失敗など）。
+// ワークフローは、1 のときだけ Issue を立てる。
+function main() {
+  const refresh = process.argv.includes("--refresh");
+  const denyList = JSON.parse(readFileSync(settingsPath, "utf8")).permissions?.deny ?? [];
+  const files = readdirSync(ledgerDir).filter((f) => f.endsWith(".json")).sort();
 
-  if (refresh) {
-    for (const [name, s] of Object.entries(r.upstream)) {
-      if (ledger.skills[name]) Object.assign(ledger.skills[name], { hash: s.hash, manualOnly: s.manualOnly });
+  let failed = false;
+  const blocks = [];
+  const writes = [];
+  for (const file of files) {
+    const path = join(ledgerDir, file);
+    const ledger = JSON.parse(readFileSync(path, "utf8"));
+    const r = inspect(ledger, denyList);
+    let diff = diffLedger(ledger, r.upstream);
+
+    if (refresh) {
+      const next = applyRefresh(ledger, r.upstream, {
+        date: new Date().toISOString().slice(0, 10),
+        version: r.latestVersion ?? null,
+      });
+      writes.push([path, next]);
+      // 反映したのはハッシュと手動専用の別だけ。新規・削除は、引き続き報告する。
+      diff = { ...diffLedger(next, r.upstream), changed: [], invocationChanged: [] };
+      diff.drift = diff.added.length > 0 || diff.removed.length > 0;
     }
-    ledger.checkedAt = new Date().toISOString().slice(0, 10);
-    if (r.latestVersion) ledger.checkedVersion = r.latestVersion;
-    writeFileSync(path, JSON.stringify(ledger, null, 2) + "\n");
-    // 更新したのはハッシュと手動専用の別だけ。新規・削除は、引き続き報告する。
-    diff = { ...diffLedger(ledger, r.upstream), changed: [], invocationChanged: [] };
-    diff.drift = diff.added.length > 0 || diff.removed.length > 0;
+
+    if (diff.drift || !r.deny.ok) failed = true;
+    blocks.push(
+      [
+        `# ${ledger.upstream.title ?? ledger.upstream.repo}（${file}）`,
+        renderReport({ diff, deny: r.deny }),
+        ...safeNotes(r).map((n) => `参考: ${n}`),
+      ].join("\n\n"),
+    );
   }
 
-  if (diff.drift || !r.deny.ok) failed = true;
-  const notes = r.notes();
-  blocks.push(
-    [`# ${ledger.upstream.title ?? ledger.upstream.repo}（${file}）`, renderReport({ diff, deny: r.deny }), ...notes.map((n) => `参考: ${n}`)].join("\n\n"),
-  );
+  // すべての台帳の確認が終わってから書き込む（途中で失敗したとき、一部だけ更新された状態にしない）。
+  for (const [path, next] of writes) writeFileSync(path, JSON.stringify(next, null, 2) + "\n");
+
+  console.log(blocks.join("\n\n"));
+  if (refresh) console.log("\n台帳を更新しました。");
+  return failed ? 1 : 0;
 }
 
-console.log(blocks.join("\n\n"));
-if (refresh) console.log("\n台帳を更新しました。");
-process.exit(failed ? 1 : 0);
+try {
+  process.exit(main());
+} catch (e) {
+  console.error(`確認に失敗しました: ${e.message}`);
+  process.exit(2);
+}

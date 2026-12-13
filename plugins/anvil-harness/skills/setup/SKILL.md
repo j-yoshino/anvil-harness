@@ -43,6 +43,8 @@ specify extension add github
   "Skill(mattpocock-skills:to-tickets)",
   "Skill(mattpocock-skills:implement)",
   "Skill(mattpocock-skills:implement-spec)",
+  "Skill(mattpocock-skills:pr)",
+  "Skill(mattpocock-skills:wayfinder)",
   "Skill(speckit-taskstoissues)"
 ]
 ```

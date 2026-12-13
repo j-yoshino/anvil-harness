@@ -7,9 +7,9 @@
 |------|----------|--------------|
 | 要件定義 | mattpocock-skills（`grill-with-docs`、`research`） | superpowers:brainstorming |
 | DDD | mattpocock-skills（`grill-with-docs` で用語集・ADR を作成、`codebase-design`） | — |
-| SDD | spec-kit（`speckit-constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze`） | superpowers:writing-plans、superpowers:executing-plans、mattpocock-skills:to-spec、mattpocock-skills:to-tickets |
+| SDD | spec-kit（`speckit-constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze`） | superpowers:writing-plans、superpowers:executing-plans、mattpocock-skills:to-spec、mattpocock-skills:to-tickets、mattpocock-skills:wayfinder |
 | TDD | superpowers（`test-driven-development`、`subagent-driven-development`、`systematic-debugging`） | mattpocock-skills:tdd、mattpocock-skills:diagnosing-bugs、mattpocock-skills:implement、mattpocock-skills:implement-spec |
-| レビュー | superpowers（`requesting-code-review`、`verification-before-completion`） | mattpocock-skills:code-review |
+| レビュー | superpowers（`requesting-code-review`、`verification-before-completion`） | mattpocock-skills:code-review、mattpocock-skills:pr |
 | 仕上げ（任意） | mattpocock-skills（`improve-codebase-architecture`、`retro`） | — |
 
 ## ルール

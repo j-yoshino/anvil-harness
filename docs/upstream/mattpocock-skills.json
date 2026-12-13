@@ -1,0 +1,189 @@
+{
+  "upstream": {
+    "kind": "plugin",
+    "title": "mattpocock/skills",
+    "repo": "mattpocock/skills",
+    "pluginName": "mattpocock-skills",
+    "marketplace": {
+      "repo": "anthropics/claude-plugins-official",
+      "path": ".claude-plugin/marketplace.json"
+    }
+  },
+  "statusMeaning": {
+    "use": "工程で使う。本文が変わったら、フローとの整合を確認する",
+    "internal": "他のスキルが内部で呼ぶ。止めない。本文が変わったら確認する",
+    "deny": "工程と重なるので、permissions.deny で止める",
+    "ignore": "使わない（確認済み）。自動で呼ばれるようになったら確認する"
+  },
+  "checkedAt": "2026-12-12",
+  "skills": {
+    "grill-with-docs": {
+      "status": "use",
+      "phase": "要件定義・DDD",
+      "reason": "計画を尋問して、用語集と ADR を作る",
+      "hash": "sha256:7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+      "manualOnly": true
+    },
+    "research": {
+      "status": "use",
+      "phase": "要件定義",
+      "reason": "一次情報を調べて、結果を Markdown に残す",
+      "hash": "sha256:1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
+      "manualOnly": false
+    },
+    "codebase-design": {
+      "status": "use",
+      "phase": "DDD",
+      "reason": "モジュール設計の用語（深いモジュール、継ぎ目）を共有する",
+      "hash": "sha256:2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+      "manualOnly": false
+    },
+    "improve-codebase-architecture": {
+      "status": "use",
+      "phase": "仕上げ（任意）",
+      "reason": "設計の見直し候補を HTML レポートで出す",
+      "hash": "sha256:94c7082a62baa44c612e007c2f33d5a2b71a450ee80fe5d137c2bc69ef95fa26",
+      "manualOnly": true
+    },
+    "retro": {
+      "status": "use",
+      "phase": "仕上げ（任意）",
+      "reason": "セッションを振り返り、エージェントの環境の改善案を出す",
+      "hash": "sha256:627dbb53d8d985bac9c0b13013e0f343ae975edd8ab0a213f6a18c649f2ff0e1",
+      "manualOnly": true
+    },
+    "grilling": {
+      "status": "internal",
+      "reason": "grill-with-docs、improve-codebase-architecture が内部で呼ぶ",
+      "hash": "sha256:f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb",
+      "manualOnly": false
+    },
+    "domain-modeling": {
+      "status": "internal",
+      "reason": "grill-with-docs、improve-codebase-architecture が内部で呼ぶ。用語集と ADR を作る",
+      "hash": "sha256:d0ad21ef16c6d77ef309b24916c4a0fa38f54fed61b9ec07d31e6f26ac967092",
+      "manualOnly": false
+    },
+    "writing-for-agents": {
+      "status": "internal",
+      "reason": "retro が内部で呼ぶ。AGENTS.md やスキルの編集時にも自動で呼ばれる",
+      "hash": "sha256:551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+      "manualOnly": false
+    },
+    "tdd": {
+      "status": "deny",
+      "reason": "superpowers:test-driven-development と重なる",
+      "hash": "sha256:b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de",
+      "manualOnly": false
+    },
+    "code-review": {
+      "status": "deny",
+      "reason": "superpowers:requesting-code-review と重なる",
+      "hash": "sha256:034f9ad06a221478f76139f907727782a4f30514142838136761c7b5446bb06d",
+      "manualOnly": false
+    },
+    "diagnosing-bugs": {
+      "status": "deny",
+      "reason": "superpowers:systematic-debugging と重なる",
+      "hash": "sha256:849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+      "manualOnly": false
+    },
+    "to-spec": {
+      "status": "deny",
+      "reason": "SDD（spec-kit の specify）と重なる",
+      "hash": "sha256:43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+      "manualOnly": true
+    },
+    "to-tickets": {
+      "status": "deny",
+      "reason": "SDD（spec-kit の tasks）と重なる",
+      "hash": "sha256:d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1",
+      "manualOnly": true
+    },
+    "implement": {
+      "status": "deny",
+      "reason": "TDD（superpowers:test-driven-development）と重なる",
+      "hash": "sha256:2012221c05eab3e98073ef075d67e1e9b34c2319082c79f9048fac519925727c",
+      "manualOnly": true
+    },
+    "implement-spec": {
+      "status": "deny",
+      "reason": "TDD（superpowers:subagent-driven-development）と重なる",
+      "hash": "sha256:345e208863ad4a5404e0a323b2db3b1d974993e1e9f1c49b3044e835a75d3db0",
+      "manualOnly": true
+    },
+    "pr": {
+      "status": "deny",
+      "reason": "PR 本文を書くときに自動で呼ばれ、本文の形式が意図せず変わる。本文はこのリポジトリの規則（詳しく書く）で決める",
+      "hash": "sha256:ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
+      "manualOnly": false
+    },
+    "wayfinder": {
+      "status": "deny",
+      "reason": "大きな作業をチケットに分ける。SDD（to-spec、to-tickets と同じ領域）と重なる",
+      "hash": "sha256:ef9b0a18d1300f0b5ffbda6c70e6c040b222b5d59deefd433963d34d428cfa5a",
+      "manualOnly": true
+    },
+    "ask-matt": {
+      "status": "ignore",
+      "reason": "案内が to-spec・tdd・code-review を使う別の流れで、anvil-flow と食い違う。手動専用",
+      "hash": "sha256:e2256c5fe1e7a0e674eb7eb3fb5e0c70462d09cfd6ceb3dbe0afcaecc1cdbfbe",
+      "manualOnly": true
+    },
+    "triage": {
+      "status": "ignore",
+      "reason": "外部の課題や PR の分類。開発フローの工程ではない",
+      "hash": "sha256:917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+      "manualOnly": true
+    },
+    "prototype": {
+      "status": "ignore",
+      "reason": "使い捨ての試作。フローと重ならない",
+      "hash": "sha256:04a5df3294f0af9d45607555c356cb80853ae13c6e93cfa5eb7eb8f8e22aff7a",
+      "manualOnly": false
+    },
+    "wizard": {
+      "status": "ignore",
+      "reason": "人間だけができる手順の対話スクリプトを作る。フローと重ならない",
+      "hash": "sha256:bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1",
+      "manualOnly": false
+    },
+    "handoff": {
+      "status": "ignore",
+      "reason": "会話を別のエージェントへの引き継ぎ文書にする。フローと重ならない",
+      "hash": "sha256:b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05",
+      "manualOnly": true
+    },
+    "teach": {
+      "status": "ignore",
+      "reason": "概念を教える。フローと重ならない",
+      "hash": "sha256:550482c2d674b085c9043b87bfdc14a8f2ec453c736119e7fcbb1e9332bffeba",
+      "manualOnly": true
+    },
+    "to-questionnaire": {
+      "status": "ignore",
+      "reason": "答えられない決定を質問票にする。フローと重ならない",
+      "hash": "sha256:b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b",
+      "manualOnly": true
+    },
+    "wait-what": {
+      "status": "ignore",
+      "reason": "直前の説明をやり直す。フローと重ならない",
+      "hash": "sha256:d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905",
+      "manualOnly": true
+    },
+    "grill-me": {
+      "status": "ignore",
+      "reason": "用語集や ADR を作らない質問攻め。grill-with-docs があれば使わない",
+      "hash": "sha256:caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+      "manualOnly": true
+    },
+    "setup-matt-pocock-skills": {
+      "status": "ignore",
+      "reason": "課題管理先やラベルを設定し、AGENTS.md を書き換える。必要性を確認できていないので使わない",
+      "hash": "sha256:14c6910d9475413c7f5bc515de24d2e1534b221b0e41ef13cc3fc828b66e43f5",
+      "manualOnly": true
+    }
+  },
+  "checkedVersion": "1.3.2"
+}

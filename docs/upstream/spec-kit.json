@@ -1,0 +1,125 @@
+{
+  "upstream": {
+    "kind": "speckit",
+    "repo": "github/spec-kit",
+    "title": "github/spec-kit"
+  },
+  "statusMeaning": {
+    "use": "工程で使う。本文が変わったら、フローとの整合を確認する",
+    "deny": "工程と重なるので、permissions.deny（Skill(speckit-<name>)）で止める",
+    "ignore": "使わない（確認済み）"
+  },
+  "nameMeaning": {
+    "speckit-<name>": "templates/commands/<name>.md から作られるスキル",
+    "ext:<dir>": "extensions/<dir>（同梱の拡張。入れない限り使われない。extension.yml のハッシュを見る）"
+  },
+  "checkedAt": "2026-12-12",
+  "checkedVersion": "v1.5.0",
+  "skills": {
+    "speckit-constitution": {
+      "status": "use",
+      "phase": "SDD（最初に1回）",
+      "reason": "変わらない原則を憲法にする。プロジェクトの最初に1回",
+      "hash": "sha256:a915ba6ae5fdbd499c143204eab3888b95a0ff0656e2c16b40282375acb5902c",
+      "manualOnly": false
+    },
+    "speckit-specify": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "grill-with-docs の結果から spec.md を作る",
+      "hash": "sha256:e3e7595ef13e1f05fd8dd72f794f1f46fe6074beb6abb0602c6ab036312c5a02",
+      "manualOnly": false
+    },
+    "speckit-clarify": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "spec.md の曖昧な点を質問して解消する（任意）",
+      "hash": "sha256:5260d798c5671deb9ac7e59d6ffdb69b30c26fb28878d3cc25e30fb71cacc734",
+      "manualOnly": false
+    },
+    "speckit-plan": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "実装計画（plan.md）を作る",
+      "hash": "sha256:206a0386d20b3eed4c087a4d9de247a3e7b2b59348bf3c801fc74f63ca2726a5",
+      "manualOnly": false
+    },
+    "speckit-checklist": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "要件の完全性・明確さを確認するチェックリストを作る（任意）",
+      "hash": "sha256:c758d19400eb7a482171be300ad81eee287b1bd9757fe31006f68f652d22926c",
+      "manualOnly": false
+    },
+    "speckit-tasks": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "依存順のタスク（tasks.md）を作る",
+      "hash": "sha256:01220df769d94449a70842dba91a16d824520b9f7bf483f597dd1a378b036866",
+      "manualOnly": false
+    },
+    "speckit-analyze": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "spec.md・plan.md・tasks.md の整合性を点検する（任意）",
+      "hash": "sha256:bfd5a822d517f53d155e037535475bf94a6c6a7eeef801503b010832674ca686",
+      "manualOnly": false
+    },
+    "speckit-converge": {
+      "status": "use",
+      "phase": "TDD",
+      "reason": "実装と成果物を突き合わせ、未実装の分を tasks.md に追記する",
+      "hash": "sha256:4fb017b2869ad02d58aafe272a90077187ce4231f08effee6f340b0f3a07fc16",
+      "manualOnly": false
+    },
+    "ext:github": {
+      "status": "use",
+      "phase": "SDD",
+      "reason": "github 拡張。speckit-github-taskstoissues でタスクを GitHub Issue にする（任意）",
+      "hash": "sha256:c567174342e3531de40673e459432d5f8649a1d3aea5a915c60c6e4dfe37e0dc",
+      "manualOnly": false
+    },
+    "speckit-implement": {
+      "status": "ignore",
+      "reason": "使わない。実装は superpowers:test-driven-development が肩代わりする",
+      "hash": "sha256:feab334232940cfd4ecbcdae41cf63ccb7d581a60380230837385f296f7b49bd",
+      "manualOnly": false
+    },
+    "ext:git": {
+      "status": "ignore",
+      "reason": "入れるとブランチが自動作成される（before_specify フック）。このリポジトリは feature/* を手動で切る運用",
+      "hash": "sha256:0595da122cd95c9947ad2f35adc02e7d26b0871f4af4f672441b7ccc6742b092",
+      "manualOnly": false
+    },
+    "ext:assess": {
+      "status": "ignore",
+      "reason": "アイデアの事前評価。要件定義は grill-with-docs が担当するので使わない",
+      "hash": "sha256:befbb949a0d930de49512dfc0319adb10be6573360dec1d6144dffb95b968231",
+      "manualOnly": false
+    },
+    "ext:bug": {
+      "status": "ignore",
+      "reason": "不具合の評価・修正。不具合修正のフロー（systematic-debugging → test-driven-development → requesting-code-review）と重なるので入れない",
+      "hash": "sha256:00ec851a8e57713e9d65401e4c7fa5b4fa4a689decacb0b654ba5411c653b647",
+      "manualOnly": false
+    },
+    "ext:agent-context": {
+      "status": "ignore",
+      "reason": "CLAUDE.md などの指示ファイルを書き換える。AGENTS.md はこのリポジトリが管理するので使わない",
+      "hash": "sha256:790fe14ee139490b46d25ebdc37964b9e620e88c65d92ba21e6bdf5274ea7a81",
+      "manualOnly": false
+    },
+    "ext:selftest": {
+      "status": "ignore",
+      "reason": "拡張の検証用。開発フローと関係ない",
+      "hash": "sha256:7c0930f1b67543b3bc81552a8098990c92aaa4aa70619cdaf9d06cefcb82375e",
+      "manualOnly": false
+    },
+    "ext:template": {
+      "status": "ignore",
+      "reason": "拡張を作る人向けのひな形。開発フローと関係ない",
+      "hash": "sha256:b26a57771e72ab6bf1a16c43589242edb08c2193c4584b012b9aceead8d3d5fc",
+      "manualOnly": false
+    }
+  }
+}

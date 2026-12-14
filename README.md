@@ -123,7 +123,7 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 ## 上流の更新への対応
 
 依存するリポジトリは、スキルを増やしたり、改名したり、中身を変えたりします。フローが壊れるのは版番号が変わったときではなく、こうした変化のときです。
-そこで、上流の全スキル・コマンドを「台帳」に分類し、上流との差分を定期的に確認します。
+そこで、上流の全スキル・コマンドを「台帳」に分類し、上流との差分を、必要なときに手元で確認します。
 
 ### 台帳
 
@@ -158,16 +158,24 @@ node scripts/check-upstream.mjs
 
 確認して問題なければ、`node scripts/check-upstream.mjs --refresh` で台帳のハッシュを更新します。区分は自動では変えません。
 
-### 自動実行
+### 実行のタイミング
 
-[.github/workflows/upstream-check.yml](.github/workflows/upstream-check.yml) が、週1回（月曜）と手動実行のときに確認し、差分があれば（終了コード 1）Issue を立てます。確認そのものに失敗したとき（終了コード 2）は、Issue を立てず、ジョブを失敗にします。PR と push のたびに、確認ロジックのテスト（`node --test tests/*.test.mjs`）も実行します。
+GitHub Actions による自動実行は、行いません。上流のプラグインを更新したときや、フローを見直すときに、手元で `node scripts/check-upstream.mjs` を実行してください。確認ロジックのテストも、手元で実行します（`node --test tests/*.test.mjs`）。
 
 制約です。
 - 公式マーケットプレイス（`claude-plugins-official`）は、mattpocock-skills を特定のコミットに固定しています。台帳のハッシュは上流の main のものなので、利用者に届く内容とは、本文が少し違うことがあります。違いは、確認の最後に参考として出します。
 - spec-kit の台帳は、最新リリースの内容と突き合わせます。確認の最後に、最新リリースの版と、このリポジトリの spec-kit の版を並べて出します（版の違いだけでは失敗にしません）。同梱の拡張は、入れない限り使われないので、`extension.yml` のハッシュだけを見ます。
 - superpowers も、公式マーケットプレイスが固定したコミットを配布しています。台帳は main の内容なので、確認の最後に、main と固定コミットの版・内容の違いを出します。
 - 台帳の対象は、mattpocock-skills、superpowers、spec-kit の3つです。`i-have-adhd` は依存から外したので、対象にしません。
-- Actions の自動実行は、まだ動かして確認できていません（`main` に入れてから手動実行で確かめます）。
+- 自動実行をしないので、差分は、確認を実行するまで気づけません。
+
+## バックアップ
+
+上流のプラグインが削除・非公開になっても、このフローが動かなくならないように、使っているスキルを `backup/upstream-skills` ブランチにコピーしてあります。
+
+- 対象: mattpocock-skills 1.3.1（8スキル）、superpowers 7.0.2（6スキル）、spec-kit v1.5.0（9スキルと、それが使う `.specify` の一部）。各上流の LICENSE を同梱しています。
+- 出典、版、復元の手順は、そのブランチの README にあります。
+- 孤立ブランチなので、`main` や `develop` にはマージしません。自動では更新しないので、使う版を上げたときは、手で入れ直します。
 
 ## プラグインの導入（Codex）
 

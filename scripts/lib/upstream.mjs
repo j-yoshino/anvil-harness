@@ -73,7 +73,7 @@ export function checkDeny(ledger, denyList, target) {
   return { missing, extra, ok: missing.length === 0 && extra.length === 0 };
 }
 
-// 差分を、Issue やログにそのまま貼れる Markdown にする。
+// 差分を、ログや文書にそのまま貼れる Markdown にする。
 export function renderReport({ diff, deny }) {
   const sections = [];
   const list = (title, names, hint) => {

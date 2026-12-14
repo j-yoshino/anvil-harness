@@ -8,7 +8,7 @@
 //   plugin  … mattpocock/skills のように、Claude Code プラグインとして配布されるスキル集
 //   speckit … github/spec-kit のコマンド（templates/commands）と、同梱の拡張（extensions/）
 //
-// 上流の取得には `gh api` を使う（GitHub Actions では GH_TOKEN を渡す）。
+// 上流の取得には `gh api` を使う（`gh auth login` 済みであること）。
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -129,7 +129,7 @@ const safeNotes = (r) => {
 };
 
 // 終了コード: 0 = 差分なし、1 = 差分あり（対応が必要）、2 = 確認そのものに失敗（gh の失敗など）。
-// ワークフローは、1 のときだけ Issue を立てる。
+// 呼び出し側（シェルなど）が、差分と失敗を区別できるようにするため。
 function main() {
   const refresh = process.argv.includes("--refresh");
   const denyList = JSON.parse(readFileSync(settingsPath, "utf8")).permissions?.deny ?? [];

@@ -21,7 +21,13 @@ spec-kit は、`anvil-harness` リポジトリに導入済みのファイルを�
 ## 収録しなかったもの
 
 - 「使わない」と決めたスキル（`mattpocock-skills:tdd`、`:code-review`、`superpowers:brainstorming` など）と、`speckit-implement`、同梱の他の拡張。
-  上流との区分は、`main` の `docs/upstream/*.json`（台帳）にあります。
+  上流との区分は、`main` ブランチの `docs/upstream/*.json`（台帳）にあります。
+- 台帳で `use`・`internal` のスキルが参照しているが、収録しなかったスキル。意図して外したものなので、復元後に呼ばれても行き止まりになります。
+  - superpowers: `finishing-a-development-branch`、`using-git-worktrees`（`subagent-driven-development` が、完了・統合の段階で呼ぶ）、`brainstorming`、`writing-skills`（`using-superpowers` が挙げる）
+  - spec-kit: `speckit-git-commit`（`git` 拡張。`specify`・`plan`・`tasks` などのフックが呼ぶ）、`speckit-implement`
+  - 必要になったら、上流から取り込むか、本文の該当箇所を読み飛ばしてください。
+- spec-kit の `.specify` のうち、プロジェクトごとに作られるもの（`memory/constitution.md`、`extensions.yml`、`init-options.json`、`feature.json` など）。スキルがこれらを参照しますが、`speckit-constitution` などで作り直せます。無いときの挙動は、確認していません。
+- スキルが参照する、他の拡張の README（`git` 拡張、`docs/reference/integrations.md` など）。
 - superpowers のセッション開始フック（`hooks/`）。`using-superpowers` の本文だけを収録しています。
 - 各プラグインの `README`、テスト、`node_modules` など、スキルの動作に関係しないもの。
 
@@ -38,7 +44,8 @@ mkdir -p .claude/skills
 cp -r ../upstream-skills-backup/mattpocock-skills/skills/*/* .claude/skills/
 cp -r ../upstream-skills-backup/superpowers/skills/* .claude/skills/
 cp -r ../upstream-skills-backup/spec-kit/.claude/skills/* .claude/skills/
-cp -r ../upstream-skills-backup/spec-kit/.specify .specify
+mkdir -p .specify
+cp -r ../upstream-skills-backup/spec-kit/.specify/. .specify/
 ```
 
 注意点です。

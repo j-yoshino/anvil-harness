@@ -147,4 +147,9 @@ Technical Context の未確定事項を、実際に調べて決めた記録。�
 - `scope` が `user`、`managed` の要素の実際の形（R1）。
 - 0.1.0 → 0.2.0 の間に、`setup` が、`deny` の一覧以外で変わったか（R4）。
 - 導入先が Windows 以外（macOS、Linux）のときの、`shell: true` の挙動。`shell: true` は、POSIX では `/bin/sh` 経由になる。引数が固定なので、問題ないと考えるが、確認していない。
-- `claude plugin list --json` の `enabled` が、実行した場所のプロジェクトに依存するか。2026-12-16 に、このリポジトリで実行したところ、anvil-harness の6件（`project` スコープ、それぞれ別の `projectPath`）すべてが `enabled: false` だった。原因は未確認。対策として、呼び出しの `cwd` を導入先にする（tasks.md T016）。実測は T018 で行う
+- `claude plugin list --json` の `enabled` が、実行した場所のプロジェクトに依存するか。2026-12-16 に、このリポジトリで実行したところ、anvil-harness の6件（`project` スコープ、それぞれ別の `projectPath`）すべてが `enabled: false` だった。原因は、`enabled` が実行した場所のプロジェクトでの有効・無効を表すこと（2026-12-16 に、導入先を `cwd` にして実測。0.5.0 の2件が `true` に変わった）。呼び出しの `cwd` を導入先にした（tasks.md T016）。解消
+
+## 実装中に確認したこと
+
+- 0.1.0 から 0.2.0 の間（未確認だった点の1つ）: `git log -- plugins/anvil-harness/skills/setup/SKILL.md` は、初回（9515421）と 0.5.0（4d5fafc）の2件だけ。0.2.0（d8b3058）と 0.3.0（134e4ef）、0.4.0（c2e9b8a）は、Claude Code 用の `setup` を変えていない。したがって、`setup` の再実行が要るのは 0.5.0 だけで、`CHANGELOG.md` の記述と一致する。0.4.0 は、Codex 用・Antigravity 用の `setup` を変えたが、この更新確認は Claude Code 用だけなので、再実行の要否には含めない。
+- 0.5.0 の `setup` の差分は、`deny` の2行（`mattpocock-skills:pr`、`mattpocock-skills:wayfinder`）だけ。

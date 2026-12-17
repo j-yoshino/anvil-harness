@@ -95,3 +95,13 @@ test("check-upstream のスキルは、deny を足すとき、deny.json を先�
   assert.ok(l.indexOf("deny.json") >= 0 && l.indexOf("deny.json") < l.indexOf(".claude/settings.json"), "deny.json が先ではありません");
   assert.match(l, /版を上げるとき（保守者向け）/);
 });
+
+test("check-upstream のスキルは、--refresh が deny・ignore のハッシュも、報告に出さずに確定すると書き、確認の手順を持つ", () => {
+  const hidden = lineWith(/報告に出ない変化も確定される/);
+  assert.match(hidden, /deny.*ignore/);
+  assert.match(hidden, /報告に出さずに/);
+  const t = text();
+  assert.match(t, /git diff docs\/upstream/);
+  assert.match(t, /git restore docs\/upstream/);
+  assert.match(t, /導入済みの.*本文.*比べ/);
+});

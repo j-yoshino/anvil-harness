@@ -56,6 +56,8 @@ disable-model-invocation: true
 
 - 新しいスキルの区分を決めたとき: `docs/upstream/<台帳>.json` に、区分（`status`）と理由（`reason`）を追記する。工程に使うもの（`use`）には、工程（`phase`）も書く。`hash` と `manualOnly` は、このあとの `--refresh` で入る（`--refresh` は、台帳にあるスキルのエントリだけを更新し、台帳にないスキルは足さない。そのため、台帳への追記が先）。
 - 本文の確認が済んだとき: `node scripts/check-upstream.mjs --refresh` を実行する。ただし、`--refresh` は、**3 つの台帳すべて**の、ハッシュと手動専用の別、確認日と確認した版を、一度に確定する。報告した本文の変化だけでなく、呼び出し方の変化や、他の台帳の変化、報告に無い変化も、確認済みとして確定され、次回から報告されなくなる。そのため、報告したすべての変化（本文、呼び出し方、すべての台帳）を、確認し終えて、利用者が承認してから、実行する。承認を求めるときは、確定される変化の一覧を、見せる。区分は変わらない。
+  - **報告に出ない変化も確定される**: スクリプトの報告に出るのは、区分が `use`・`internal` のスキルの本文の変化と、呼び出し方の変化だけ。区分が `deny`・`ignore` のスキルのハッシュも、`--refresh` は、報告に出さずに、まとめて確定する（`deny` は止めているので影響は小さいが、中身は、報告されていない）。
+  - **`--refresh` のあとの確認**: 実行したら、`git diff docs/upstream` で、ハッシュが変わったスキルの一覧を作る。報告されていた分以外（`deny`・`ignore` のもの）があれば、導入済みの本文（`~/.claude/plugins/cache/` の該当プラグインの版）と、上流の本文（`gh api`）を比べて読み、フローと衝突しないかを、利用者に報告する。読み切れないとき、または利用者が確認せずに確定したくないときは、`git restore docs/upstream` で、更新を取り消せる（コミット前に限る）。
 - `deny` を足すとき: 正は `plugins/anvil-harness/skills/setup/deny.json` なので、先にここを直し、次に `.claude/settings.json` の `permissions.deny` を直す。あわせて、README の「版を上げるとき（保守者向け）」の、止める対象の一覧が載る場所（Codex 用 `setup` の `[[skills.config]]`、`agents-block.md`、`context/flow.md`、`README.md`、`rules/AGENTS.md`）を、すべて直す。
 - 変更後は、`node --test tests/*.test.mjs` と `node scripts/check-upstream.mjs` を、もう一度実行し、結果を報告する。コミットは、利用者が指示したときだけ行う。
 

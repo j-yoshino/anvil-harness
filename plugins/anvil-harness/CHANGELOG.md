@@ -8,7 +8,7 @@ anvil-harness の変更履歴です。`/anvil-harness:check-update` が、この
 
 - 更新確認のスキル `/anvil-harness:check-update` を追加した（Claude Code 用）。導入済みの版と最新の版を比べ、変更の一覧、導入先への影響（`setup` の再実行の要否、足りない止める設定）、更新の手順を示す。読むだけで、導入先は変更しない
 - この変更履歴（`CHANGELOG.md`）を追加した。版を上げたときの書き忘れは、テストで検出する
-- `setup` が止める対象の一覧を `skills/setup/deny.json` に切り出した。一覧の中身は変えていない（`setup` と更新確認が、同じ一覧を読む）
+- `setup` が止める対象の一覧を `skills/setup/deny.json` に切り出した。`setup` と更新確認が、同じ一覧を読む。あわせて、spec-kit の更新で上流から無くなった `Skill(speckit-taskstoissues)` を、一覧から外した（Codex 用の `setup` も同じ）
 
 setup の再実行: 要らない
 

@@ -18,7 +18,7 @@
 - 前の工程の成果物（要件、用語集・ADR、`spec.md`・`plan.md`・`tasks.md`）を、次の工程の入力にする。
 - `grill-with-docs` が終わったら `/speckit-specify` を呼ぶ。その際、尋問で決まった内容の要約と、`GLOSSARY.md`・ADR のパスを渡す。`spec.md` では用語集の用語だけを使い、決着していない点は `/speckit-clarify` で解消する。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりする。`tasks.md` の各タスクは、テストを先に書いてから実装する（Red → Green → Refactor）。実装後は `/speckit-converge` で未実装の分を確認し、追記があれば実装に戻る。
-- Issue 化は `/speckit-github-taskstoissues` を使う（`/speckit-taskstoissues` は非推奨）。
+- Issue 化は `/speckit-github-taskstoissues` を使う。
 - 「仕上げ」の `mattpocock-skills:improve-codebase-architecture` と `mattpocock-skills:retro` は、レビューの後に、ユーザーが必要と判断したときだけ呼ぶ。どちらも内部で `mattpocock-skills:grilling` と `mattpocock-skills:domain-modeling` を呼ぶので、この2つは止めない。
 - `improve-codebase-architecture` で直すと決めた内容は、`tasks.md` に追記してから、`superpowers:test-driven-development` で実装する。`retro` の改善案は、ユーザーの承認を得てから、AGENTS.md などに反映する。
 

@@ -9,8 +9,7 @@
 ```json
 [
   "Skill(superpowers:brainstorming)",
-  "Skill(mattpocock-skills:tdd)",
-  "Skill(speckit-taskstoissues)"
+  "Skill(mattpocock-skills:tdd)"
 ]
 ```
 
@@ -19,7 +18,7 @@
 - JSON の配列。要素は、すべて文字列。
 - 各要素は、正規表現 `^Skill\([a-z0-9-]+(:[a-z0-9-]+)?\)$` に合う。
   - `Skill(<プラグイン>:<スキル>)`: プラグインのスキル
-  - `Skill(<スキル>)`: プロジェクトのスキル（spec-kit のもの）
+  - `Skill(<スキル>)`: プロジェクトのスキル（spec-kit のもの。現在、この形の要素は無い）
 - 重複を持たない。
 - 並び順は、`setup` の `SKILL.md` に、これまで書かれていた順を保つ（superpowers、mattpocock-skills、spec-kit の順）。順序に意味は無いが、差分を小さくするため。
 
@@ -36,10 +35,9 @@ Codex 用 `setup` の `[[skills.config]]` の `name = "..."` は、接頭辞を�
 |--------------------|-------------------|
 | `Skill(superpowers:brainstorming)` | `brainstorming` |
 | `Skill(mattpocock-skills:tdd)` | `tdd` |
-| `Skill(speckit-taskstoissues)` | `speckit-taskstoissues` |
 
 （`Skill(` と `)` を外し、`:` があれば、その後ろだけを取る。）
 
 ## 最初の内容
 
-この機能で切り出すときは、現在の `setup` の `SKILL.md` に書かれた13件を、順序も含めて、そのまま移す。中身は変えない。
+この機能で切り出すときは、現在の `setup` の `SKILL.md` に書かれた13件を、順序も含めて、そのまま移した。そのあと、spec-kit の更新で上流から無くなった `Skill(speckit-taskstoissues)` を外し、12件にした（実装後の変更。このリポジトリ自身の `.claude/settings.json` の deny と同じ集合）。

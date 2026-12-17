@@ -118,7 +118,7 @@ description: "anvil-harness の更新確認スキルの、実装タスク一覧"
 
 ### Implementation for User Story 3
 
-- [x] T027 [US3] `plugins/anvil-harness/skills/setup/deny.json` を新規作成する。`plugins/anvil-harness/skills/setup/SKILL.md` の「重なるスキルを止める」の節にある13件を、順序も含めて、そのまま移す（中身を変えない。`Skill(speckit-taskstoissues)` も含める）。移したあと、`git show HEAD:plugins/anvil-harness/skills/setup/SKILL.md` の一覧と、`deny.json` が、同じ内容・同じ順序であることを、確かめて記録する。次に、`setup` の `SKILL.md` の同じ節を、一覧を本文に持たず、`${CLAUDE_PLUGIN_ROOT}/skills/setup/deny.json` を読んで、足りないものだけを足す（既存の設定は消さない）という記述に直す。T024 が通ることを確認する
+- [x] T027 [US3] `plugins/anvil-harness/skills/setup/deny.json` を新規作成する。`plugins/anvil-harness/skills/setup/SKILL.md` の「重なるスキルを止める」の節にある13件を、順序も含めて、そのまま移す（この時点では中身を変えず、`Skill(speckit-taskstoissues)` も含めた。のちに、spec-kit の更新で上流から無くなったので外し、12件にした。quickstart.md の「指摘 2 のその後」を参照）。移したあと、`git show HEAD:plugins/anvil-harness/skills/setup/SKILL.md` の一覧と、`deny.json` が、同じ内容・同じ順序であることを、確かめて記録する。次に、`setup` の `SKILL.md` の同じ節を、一覧を本文に持たず、`${CLAUDE_PLUGIN_ROOT}/skills/setup/deny.json` を読んで、足りないものだけを足す（既存の設定は消さない）という記述に直す。T024 が通ることを確認する
 - [x] T028 [US3] `plugins/anvil-harness/scripts/lib/update.mjs` に `readProjectDeny` と `missingDeny` を実装する。T025 が通ることを確認する
 - [x] T029 [US3] `plugins/anvil-harness/scripts/lib/update.mjs` の `buildReport` に「導入先への影響」の節を足し、`checkUpdate` に、`deny.json` の取得と、導入先の設定の読み取りを足す。`plugins/anvil-harness/scripts/check-update.mjs` の実際の依存にも、`deny.json` の取得と、`.claude/settings.json`・`.claude/settings.local.json` の読み取りを足す。T026 が通ることを確認する
 - [x] T030 [US3] [quickstart.md](quickstart.md) の手順 4 を、止める設定が足りない導入先（`deny` を持たない導入先）で実行し、足りない設定が、名前で出ることを確認する。結果を「検証の記録」に追記する。手順 7（実際のセッションで `/anvil-harness:setup` が `deny.json` を使うこと）は、プラグインを更新した導入先でしか確かめられないので、T037 のあとに行い、行うまでは、「未確認」と記録する

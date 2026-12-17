@@ -70,7 +70,7 @@ requesting-code-review
 ### 補足
 
 - `checklist` の順序は、spec-kit の説明にある「`plan` の後」に従っています。`clarify` は `plan` の前、`analyze` は `tasks` の後で実装の前、と決まっています。
-- `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
+- Issue 化には、`github` 拡張の `/speckit-github-taskstoissues` を使います（旧 `speckit-taskstoissues` は、spec-kit の更新で無くなりました）。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
 - 12・13 の `improve-codebase-architecture` と `retro` は mattpocock-skills のスキルで、ユーザーが必要と判断したときだけ呼びます。`improve-codebase-architecture` は最初に `GLOSSARY.md` と ADR を読むので、`grill-with-docs` で用語集を作ってから使います。
 - この2つは内部で `grilling` と `domain-modeling` を呼ぶため、この2つを `deny` に入れないでください。

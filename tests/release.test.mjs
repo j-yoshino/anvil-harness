@@ -112,15 +112,14 @@ test("setup の SKILL.md は deny.json を参照し、本文に一覧を持た�
 
 // ---- このリポジトリ自身の止める設定との関係（2回目のコードレビュー 指摘2） ----
 
-// 導入先に入れるが、このリポジトリ自身の .claude/settings.json には無いもの。
-// 理由: speckit-taskstoissues は非推奨の旧コマンドで、このリポジトリには入っていない（後継は github 拡張の speckit-github-taskstoissues）。
-//       上流の台帳（docs/upstream/spec-kit.json）にも項目がないので、settings.json に足すと scripts/check-upstream.mjs が食い違いと報告する。
-const DENY_ONLY_FOR_TARGETS = ["Skill(speckit-taskstoissues)"];
-
-test("deny.json は、このリポジトリの .claude/settings.json の deny を含み、差は決めた例外だけである", () => {
+// deny.json は、導入先に入れる止める設定の一覧で、このリポジトリ自身の .claude/settings.json の deny（Skill(...) の分）と、
+// 同じ内容でなければならない。speckit-taskstoissues は spec-kit の更新で上流から無くなったので、どちらにも入れない（PR #15）。
+test("deny.json は、このリポジトリの .claude/settings.json の deny（Skill の分）と、同じ集合である", () => {
   const own = JSON.parse(read(".claude/settings.json")).permissions.deny.filter((x) => x.startsWith("Skill("));
-  const list = denyList();
-  for (const x of own) assert.ok(list.includes(x), `deny.json にありません: ${x}`);
-  const onlyInDenyJson = list.filter((x) => !own.includes(x));
-  assert.deepEqual(onlyInDenyJson.sort(), [...DENY_ONLY_FOR_TARGETS].sort());
+  assert.deepEqual([...denyList()].sort(), [...own].sort());
+});
+
+test("上流から無くなった speckit-taskstoissues を、止める対象に入れない", () => {
+  assert.ok(!denyList().includes("Skill(speckit-taskstoissues)"));
+  assert.doesNotMatch(read(CODEX_SETUP), /name = "speckit-taskstoissues"/);
 });

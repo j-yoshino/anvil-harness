@@ -199,6 +199,8 @@ node scripts/check-upstream.mjs
 
 GitHub Actions による自動実行は、行いません。上流のプラグインを更新したときや、フローを見直すときに、手元で `node scripts/check-upstream.mjs` を実行してください。確認ロジックのテストも、手元で実行します（`node --test tests/*.test.mjs`）。
 
+このリポジトリを Claude Code で開いているときは、`/check-upstream` でも確認できます（[.claude/skills/check-upstream/SKILL.md](.claude/skills/check-upstream/SKILL.md)）。保守者向けで、プラグインには入りません。`/check-upstream` は、同じスクリプトを実行して、差分を報告し、対応案を出します。台帳や `settings.json` の変更、`--refresh` の実行は、承認を得てから行います。依存先プラグインの更新と、導入済みの版の確認は、しません。
+
 制約です。
 - 公式マーケットプレイス（`claude-plugins-official`）は、mattpocock-skills を特定のコミットに固定しています。台帳のハッシュは上流の main のものなので、利用者に届く内容とは、本文が少し違うことがあります。違いは、確認の最後に参考として出します。
 - spec-kit の台帳は、最新リリースの内容と突き合わせます。確認の最後に、最新リリースの版と、このリポジトリの spec-kit の版を並べて出します（版の違いだけでは失敗にしません）。同梱の拡張は、入れない限り使われないので、`extension.yml` のハッシュだけを見ます。

@@ -15,7 +15,7 @@
     "deny": "工程と重なるので、permissions.deny で止める",
     "ignore": "使わない（確認済み）。自動で呼ばれるようになったら確認する"
   },
-  "checkedAt": "2026-12-12",
+  "checkedAt": "2026-12-17",
   "checkedVersion": "7.1.0",
   "skills": {
     "test-driven-development": {

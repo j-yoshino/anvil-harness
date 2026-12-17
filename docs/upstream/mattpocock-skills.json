@@ -15,7 +15,7 @@
     "deny": "工程と重なるので、permissions.deny で止める",
     "ignore": "使わない（確認済み）。自動で呼ばれるようになったら確認する"
   },
-  "checkedAt": "2026-12-12",
+  "checkedAt": "2026-12-17",
   "skills": {
     "grill-with-docs": {
       "status": "use",
@@ -42,7 +42,7 @@
       "status": "use",
       "phase": "仕上げ（任意）",
       "reason": "設計の見直し候補を HTML レポートで出す",
-      "hash": "sha256:94c7082a62baa44c612e007c2f33d5a2b71a450ee80fe5d137c2bc69ef95fa26",
+      "hash": "sha256:8617e4fe3fcbf5d5bcdd21999165cf72573c25b61e545779c84acdd76c8309f2",
       "manualOnly": true
     },
     "retro": {
@@ -79,7 +79,7 @@
     "code-review": {
       "status": "deny",
       "reason": "superpowers:requesting-code-review と重なる",
-      "hash": "sha256:034f9ad06a221478f76139f907727782a4f30514142838136761c7b5446bb06d",
+      "hash": "sha256:a3f74e069e9f8fc81fd11471dd16f4002f81bd7abb84c4879a4461b5f17bba81",
       "manualOnly": false
     },
     "diagnosing-bugs": {
@@ -103,7 +103,7 @@
     "implement": {
       "status": "deny",
       "reason": "TDD（superpowers:test-driven-development）と重なる",
-      "hash": "sha256:2012221c05eab3e98073ef075d67e1e9b34c2319082c79f9048fac519925727c",
+      "hash": "sha256:8985000d99a4634448f5c82000ef67e65aee9502355a9b90d0b4bc45207b3edb",
       "manualOnly": true
     },
     "implement-spec": {
@@ -121,7 +121,7 @@
     "wayfinder": {
       "status": "deny",
       "reason": "大きな作業をチケットに分ける。SDD（to-spec、to-tickets と同じ領域）と重なる",
-      "hash": "sha256:ef9b0a18d1300f0b5ffbda6c70e6c040b222b5d59deefd433963d34d428cfa5a",
+      "hash": "sha256:b607096a028c2c22e51d332beca34f31ae03c51a52d2e4c6aed3a2e7561ac514",
       "manualOnly": true
     },
     "ask-matt": {
@@ -157,7 +157,7 @@
     "teach": {
       "status": "ignore",
       "reason": "概念を教える。フローと重ならない",
-      "hash": "sha256:550482c2d674b085c9043b87bfdc14a8f2ec453c736119e7fcbb1e9332bffeba",
+      "hash": "sha256:daddaa2b6bfad40135e2b422be1b9a6e8b240552d39177264c56ead9b3284add",
       "manualOnly": true
     },
     "to-questionnaire": {
@@ -181,7 +181,7 @@
     "setup-matt-pocock-skills": {
       "status": "ignore",
       "reason": "課題管理先やラベルを設定し、AGENTS.md を書き換える。必要性を確認できていないので使わない",
-      "hash": "sha256:14c6910d9475413c7f5bc515de24d2e1534b221b0e41ef13cc3fc828b66e43f5",
+      "hash": "sha256:f127d9014f637ee69c6544477c81835fa675da82490e06aff6d3e6028092cacd",
       "manualOnly": true
     }
   },

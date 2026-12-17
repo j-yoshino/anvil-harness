@@ -268,3 +268,49 @@ test("applyRefresh は渡された台帳を書き換えない", () => {
   applyRefresh(ledger, { retro: up("new"), tdd: up("new2") }, REFRESH_OPTS);
   assert.deepEqual(ledger, baseLedger());
 });
+
+// --- 参考の変化（止める・対象外のスキルの変化。--refresh が、報告なしで確定してしまうもの） ---
+
+test("diffLedger は止める・対象外のスキルの本文変化を、quietChanged に出す（drift にはしない）", () => {
+  const ledger = {
+    skills: { tdd: entry("deny", "old"), triage: entry("ignore", "old"), retro: entry("use", "old"), same: entry("deny", "h") },
+  };
+  const r = diffLedger(ledger, { tdd: up("new"), triage: up("new"), retro: up("old"), same: up("h") });
+  assert.deepEqual(r.quietChanged.sort(), ["tdd", "triage"]);
+  assert.deepEqual(r.changed, []);
+  assert.equal(r.drift, false);
+});
+
+test("diffLedger は use・internal の本文変化を、quietChanged に入れない（changed に出る）", () => {
+  const ledger = { skills: { retro: entry("use", "old"), grilling: entry("internal", "old") } };
+  const r = diffLedger(ledger, { retro: up("new"), grilling: up("new") });
+  assert.deepEqual(r.quietChanged, []);
+  assert.deepEqual(r.changed.sort(), ["grilling", "retro"]);
+});
+
+test("diffLedger は止めるスキルの呼び出し方の変化を、quietInvocationChanged に出す（drift にはしない）", () => {
+  const ledger = { skills: { tdd: entry("deny", "h", true), triage: entry("ignore", "h", true) } };
+  const r = diffLedger(ledger, { tdd: up("h", false), triage: up("h", false) });
+  assert.deepEqual(r.quietInvocationChanged, ["tdd"]);
+  assert.deepEqual(r.invocationChanged, ["triage"]);
+});
+
+test("diffLedger は差分が無ければ、参考の変化も空にする", () => {
+  const r = diffLedger({ skills: { tdd: entry("deny", "h") } }, { tdd: up("h") });
+  assert.deepEqual([r.quietChanged, r.quietInvocationChanged], [[], []]);
+});
+
+test("renderReport は、参考の変化を、名前と、--refresh で確定される旨つきで出し、「差分なし」とは出さない", () => {
+  const diff = { ...NO_DIFF, quietChanged: ["code-review"], quietInvocationChanged: ["implement"] };
+  const text = renderReport({ diff, deny: NO_DENY });
+  assert.match(text, /止める・対象外のスキルで、本文が変わったもの（参考）/);
+  assert.match(text, /`code-review`/);
+  assert.match(text, /止めるスキルで、呼び出し方が変わったもの（参考）/);
+  assert.match(text, /`implement`/);
+  assert.match(text, /--refresh.*確定/s);
+  assert.doesNotMatch(text, /差分なし/);
+});
+
+test("renderReport は、参考の変化が無いとき、その見出しを出さない", () => {
+  assert.doesNotMatch(renderReport({ diff: NO_DIFF, deny: NO_DENY }), /参考/);
+});

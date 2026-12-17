@@ -28,6 +28,9 @@ export function hashSkill(text) {
 //   upstream: { <name>: { hash, manualOnly } }
 // status が use / internal のスキルは、本文の変化も見る（中身が変わると、フローとの整合を確認し直す必要がある）。
 // status が deny 以外のスキルは、手動専用でなくなったかを見る（自動で呼ばれるようになると、フローと衝突しうる）。
+// 上の2つで見ないもの（止める・対象外のスキルの本文の変化、止めるスキルの呼び出し方の変化）は、
+// 対応は要らないが、--refresh は台帳のハッシュと手動専用の別を全スキルまとめて確定するので、
+// 「確定される参考の変化」として quietChanged / quietInvocationChanged に分けて返す（drift にはしない）。
 export function diffLedger(ledger, upstream) {
   const known = ledger.skills;
   const added = Object.keys(upstream).filter((n) => !(n in known));
@@ -39,8 +42,14 @@ export function diffLedger(ledger, upstream) {
   const invocationChanged = both.filter(
     (n) => known[n].status !== "deny" && known[n].manualOnly !== upstream[n].manualOnly,
   );
+  const quietChanged = both.filter(
+    (n) => !["use", "internal"].includes(known[n].status) && known[n].hash !== upstream[n].hash,
+  );
+  const quietInvocationChanged = both.filter(
+    (n) => known[n].status === "deny" && known[n].manualOnly !== upstream[n].manualOnly,
+  );
   const drift = [added, removed, changed, invocationChanged].some((l) => l.length > 0);
-  return { added, removed, changed, invocationChanged, drift };
+  return { added, removed, changed, invocationChanged, quietChanged, quietInvocationChanged, drift };
 }
 
 // spec-kit のコマンドファイル（templates/commands/<name>.md）から、インストールされるスキル名を作る。
@@ -83,6 +92,16 @@ export function renderReport({ diff, deny }) {
   list("上流から消えたスキル", diff.removed, "削除または改名された可能性があります。AGENTS.md・README・各プラグインの flow の参照を直してください。");
   list("本文が変わったスキル（採用・内部利用）", diff.changed, "SKILL.md の中身を読み、フローの記述と合っているか確認してください。確認後に台帳のハッシュを更新します。");
   list("呼び出し方が変わったスキル", diff.invocationChanged, "手動専用かどうかが変わりました。自動で呼ばれるようになったスキルは、フローと衝突しないか確認してください。");
+  list(
+    "止める・対象外のスキルで、本文が変わったもの（参考）",
+    diff.quietChanged ?? [],
+    "対応は要りません。ただし `--refresh` を実行すると、これらのハッシュも確定され、次回から報告されません。確定する前に、本文を読んで、フローと衝突しないか確認してください。",
+  );
+  list(
+    "止めるスキルで、呼び出し方が変わったもの（参考）",
+    diff.quietInvocationChanged ?? [],
+    "対応は要りません。ただし `--refresh` を実行すると、手動専用かどうかの変化も確定され、次回から報告されません。",
+  );
   list("settings.json で止めていないスキル", deny.missing, "台帳では「止める」ですが、`permissions.deny` にありません。");
   list("台帳と食い違う deny", deny.extra, "`permissions.deny` で止めていますが、台帳では「止める」ではありません。");
   return sections.length ? sections.join("\n\n") : "差分なし";

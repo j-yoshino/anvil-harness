@@ -13,8 +13,8 @@
     "speckit-<name>": "templates/commands/<name>.md から作られるスキル",
     "ext:<dir>": "extensions/<dir>（同梱の拡張。入れない限り使われない。extension.yml のハッシュを見る）"
   },
-  "checkedAt": "2026-12-12",
-  "checkedVersion": "v1.5.0",
+  "checkedAt": "2026-12-17",
+  "checkedVersion": "v1.5.1",
   "skills": {
     "speckit-constitution": {
       "status": "use",
@@ -76,7 +76,7 @@
       "status": "use",
       "phase": "SDD",
       "reason": "github 拡張。speckit-github-taskstoissues でタスクを GitHub Issue にする（任意）",
-      "hash": "sha256:c567174342e3531de40673e459432d5f8649a1d3aea5a915c60c6e4dfe37e0dc",
+      "hash": "sha256:75345280073b7f45833733cb1352f49dd7e574960b9da1029bde0f415ef4de3c",
       "manualOnly": false
     },
     "speckit-implement": {

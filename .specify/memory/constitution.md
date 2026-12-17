@@ -1,50 +1,89 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# anvil-harness Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. 工程とスキルを固定する
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+開発は「要件定義 → DDD → SDD → TDD → レビュー」の順に進め、各工程では `AGENTS.md` の表の
+「使うもの」だけを使う。「使わないもの」は、ユーザーが明示した場合を除いて起動してはならない（MUST NOT）。
+前の工程の成果物（要件、用語集・ADR、`spec.md`・`plan.md`・`tasks.md`）を、次の工程の入力にする。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+理由: 導入しているプラグインはスキルが重なる。工程ごとに使うものを固定しないと、同じ工程で
+別々のスキルが動き、成果物の形式や進め方が食い違う。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. テストを先に書く（NON-NEGOTIABLE）
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+実装は、失敗するテストを先に書き、失敗を確認してから行う（Red → Green → Refactor）。
+`tasks.md` の各タスクも、不具合の修正も、この順に従う。テストを後から足してはならない（MUST NOT）。
+テストが先に通ってしまったときは、すでにある振る舞いを検証しているので、テストを直す。
+テストは、モックの振る舞いではなく、実際の振る舞いを検証する。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+理由: 失敗を見ていないテストは、何も検出できるとは限らない。後から書いたテストは、書いた実装に
+引きずられ、確認したい振る舞いではなく、実装の形を確認してしまう。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. 成果物は省略しない
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+次のものは、チャットでの返答を簡潔にする指示があっても、省略せず、必要な詳しさで書く（MUST）。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- 成果物: `spec.md`、`plan.md`、`tasks.md`、`GLOSSARY.md`、ADR、`constitution.md`、README
+- コード、コードコメント、テスト名、コミットメッセージ、PR 本文
+- レビューの指摘（箇所、原因、修正案、重要度）
+- 警告、破壊的操作の確認、失敗したテストや検証結果の報告
+- 前提、制約、決まっていない点
+
+理由: 成果物は、次の工程と、後から読む人の入力になる。省略された成果物は、前提が失われ、
+後工程で誤解や手戻りを生む。
+
+### IV. 決まっていないことは、決まっていないと書く
+
+前提、制約、未確認の点、検証できなかった点は、決まっていない、または確認できていない、と明記する（MUST）。
+推測を、確認した事実のように書いてはならない（MUST NOT）。完了を報告するときは、実行した検証と
+その結果を、そのまま示す。失敗したテストや、飛ばした手順も、隠さない。
+
+理由: 利用者は、報告を根拠に判断する。確認していないことを確認済みのように書くと、誤った判断を招く。
+
+### V. 上流への依存は、台帳で管理する
+
+依存する上流（mattpocock-skills、superpowers、spec-kit）のスキル・コマンドは、すべて `docs/upstream/` の
+台帳に、区分（`use`、`internal`、`deny`、`ignore`）と理由とともに分類する（MUST）。
+台帳で `deny` としたものは、`.claude/settings.json` の `permissions.deny` で止め、両者を一致させる。
+上流に新しいスキルが増えたときは、区分を決めてから台帳に足す。区分は、自動では変えない。
+上流が使えなくなったときのために、使っているスキルのコピーを `backup/upstream-skills` ブランチに残す。
+
+理由: 上流はスキルを増やし、改名し、中身を変える。フローが壊れるのは、版番号ではなく、こうした
+変化のときなので、スキルの単位で把握しておく必要がある。
+
+## 配布物の制約
+
+- プラグインの配布内容（スキル、フック、`setup` が書く内容、同梱のコンテキスト）が変わったときは、
+  プラグイン定義の `version` を上げる（MUST）。Claude Code 用、Codex 用、Antigravity 用の3つの
+  定義は、常に同じ版でなければならない。上げないと、導入済みの環境に変更が届かない。
+- Claude Code 用、Codex 用、Antigravity 用の、AGENTS 系の表と `setup` の内容は、同じ決まりを書く。
+  1つを変えたら、他も同じ変更を入れる。
+- 導入先を変更する操作（`setup` など）は、利用者が明示的に呼んだときだけ行う。確認だけの機能は、
+  導入先を変更してはならない（MUST NOT）。
+
+## 開発の手順
+
+- 作業は `feature/*` ブランチで行い、`develop` への PR で取り込む。`develop` から `main` への取り込みも
+  PR で行い、マージコミットを作る。`main` を取り込んだあとは、`develop` に取り込み直す。
+- PR の前に、`superpowers:requesting-code-review` でレビューを受け、Critical と Important の指摘に
+  対応する。指摘が誤りだと判断したときは、理由を示して、対応しない。
+- 不具合は、`superpowers:systematic-debugging`（原因を特定する）、`superpowers:test-driven-development`
+  （再現する失敗テストを書いて直す）、`superpowers:requesting-code-review` の順に直す。原因が
+  仕様の誤りだったときは、先に `spec.md` などを直す。
+- 完了を報告する前に、テストなどの検証を実行し、その結果を確認する
+  （`superpowers:verification-before-completion`）。
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- この憲法は、`AGENTS.md` の開発フローと同じ決まりを、守るべき原則として書いたものである。
+  両者が食い違ったときは、食い違いを解消するまで、変更を入れない。
+- 憲法の変更は、PR で行う。変更の理由と、影響を受ける成果物（`AGENTS.md`、`README.md`、各 `setup`）を
+  PR 本文に書く。
+- 版は、意味のある番号で付ける。原則の削除や、意味の逆転は MAJOR、原則や節の追加、
+  実質的な拡張は MINOR、言い回しや誤字の修正は PATCH とする。
+- 各機能の `plan.md` には、この憲法に反しないかの確認を書く。レビューでも、憲法に反する変更を
+  指摘する。反する変更が必要なときは、先に憲法を変える。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

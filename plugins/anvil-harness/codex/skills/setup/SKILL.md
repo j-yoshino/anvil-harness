@@ -93,10 +93,6 @@ enabled = false
 [[skills.config]]
 name = "wayfinder"
 enabled = false
-
-[[skills.config]]
-name = "speckit-taskstoissues"
-enabled = false
 ```
 
 `name` は同名のスキルすべてに効く。`[[skills.config]]` の書式と、プロジェクトの設定に書けるかは、公式ドキュメントの要約でしか確認できていない。

@@ -70,7 +70,7 @@ requesting-code-review
 ### 補足
 
 - `checklist` の順序は、spec-kit の説明にある「`plan` の後」に従っています。`clarify` は `plan` の前、`analyze` は `tasks` の後で実装の前、と決まっています。
-- `speckit-taskstoissues` は非推奨です。後継の `github` 拡張を導入済みなので、`/speckit-github-taskstoissues` を使います。
+- Issue 化には、`github` 拡張の `/speckit-github-taskstoissues` を使います（旧 `speckit-taskstoissues` は、spec-kit の更新で無くなりました）。
 - `speckit-implement` は使わず、`superpowers:test-driven-development` が肩代わりします。
 - 12・13 の `improve-codebase-architecture` と `retro` は mattpocock-skills のスキルで、ユーザーが必要と判断したときだけ呼びます。`improve-codebase-architecture` は最初に `GLOSSARY.md` と ADR を読むので、`grill-with-docs` で用語集を作ってから使います。
 - この2つは内部で `grilling` と `domain-modeling` を呼ぶため、この2つを `deny` に入れないでください。
@@ -106,11 +106,48 @@ claude plugin install anvil-harness@anvil-marketplace --scope project
 | 依存プラグイン | mattpocock-skills、superpowers（自動で導入される） |
 | `/anvil-harness:setup` | spec-kit の初期化、`github` 拡張の追加、重なるスキルを止める `permissions.deny` の設定 |
 | `/anvil-harness:flow` | 次に呼ぶスキルを、手順の順に案内する |
+| `/anvil-harness:check-update` | 導入済みの版と最新の版を比べ、変更の一覧、導入先への影響、更新の手順を示す（読むだけ） |
 | SessionStart フック | 工程ごとの担当と「簡潔にしてはいけないもの」を、セッション開始時に渡す |
 
 制約です。
 - プラグインに `CLAUDE.md` は同梱できないので、フックで代替しています。
 - プラグインに `permissions.deny` は同梱できないので、`/anvil-harness:setup` でプロジェクトに書き込みます。
+
+### 更新の確認（Claude Code）
+
+`/anvil-harness:check-update` は、導入済みの版と最新の版を比べて、更新があるかを確かめます。**読むだけ**で、導入先のファイルも設定も変更しません。更新そのものも実行せず、手順を示すだけです。自動では呼ばれず、呼んだときだけ動きます。
+
+結果は、4つの節で示します。
+
+| 節 | 内容 |
+|----|------|
+| 版 | 導入済みの版（スコープ、有効か無効か）、最新の版、比べた結果 |
+| 変更の一覧 | 導入済みの版より新しく、最新の版以下の版の、変更の要約と、`setup` の再実行が要るか（理由つき）。新しい順 |
+| 導入先への影響 | 更新したあとに `setup` を実行し直す必要があるか。導入先の `permissions.deny` に足りない止める設定（更新の有無にかかわらず調べる） |
+| 案内 | 導入のスコープに合った更新のコマンド（`claude plugin marketplace update`、`claude plugin update`）、再起動、`setup` の実行 |
+
+仕組みです。
+- 導入済みの版は、`claude plugin list --json` から、いまのプロジェクトに効いている導入（`local`、`project`。なければ `user`、`managed`）を選んで読みます。
+- 最新の版、変更の一覧、止める対象の一覧は、このリポジトリの `main` にある `plugin.json`、`CHANGELOG.md`、`skills/setup/deny.json` を読みます。`claude plugin marketplace update` は実行しません。
+- ネットワークに接続できないときや、取得に失敗したときは、エラーで終わらず、「確認できませんでした」と伝え、分かった範囲だけを示します。
+- 導入先の止める設定は、`.claude/settings.json` と `.claude/settings.local.json` の `permissions.deny` を合わせて調べます（ユーザー設定は調べません）。
+
+限界です。
+- 対象は `anvil-harness` 本体の版だけです。依存先（mattpocock-skills、superpowers、spec-kit）の更新は確認しません。
+- Claude Code 用だけです。Codex 用と Antigravity 用は、まだありません。
+- 配布元の URL（`j-yoshino/anvil-harness` の `main`）は、スクリプトに定数で書いてあります。リポジトリを移すと、古い版は、最新の版を得られなくなります。
+- スキルの本文の `${CLAUDE_PLUGIN_ROOT}` が、実際のセッションで展開されることは、このスキルを導入した環境での確認が、まだです。
+- Node 18 以上が必要です（`fetch` を使うため）。確認したのは v22.21.0 だけです。
+- 確認したのは Windows だけです。macOS と Linux での `claude` の起動は、未確認です。
+
+#### 版を上げるとき（保守者向け）
+
+1. `plugins/anvil-harness/CHANGELOG.md` の先頭に、新しい版の項目を足します。書式は `specs/001-check-update-skill/contracts/changelog-format.md` です（見出し `## X.Y.Z (YYYY-MM-DD)`、`- ` で始まる要約、`setup の再実行: 要る|要らない`、要るときは `理由: …`）。
+2. 3つのプラグイン定義（Claude Code 用、Codex 用、Antigravity 用）の `version` を、同じ値にします。
+3. `tests/release.test.mjs` の既知の版の定数に、その版を足します。
+4. `node --test tests/*.test.mjs` を実行します。版の不一致、変更履歴の書き忘れ、読み取れない書式は、ここで失敗します。
+
+止める対象を変えるときは、`plugins/anvil-harness/skills/setup/deny.json` を直します（`setup` と更新確認が、同じ一覧を読みます）。このほか、止める対象は、Codex 用 `setup` の `SKILL.md`（`deny.json` との名前の一致は、テストが検査します）と、`agents-block.md`、`context/flow.md`、`README.md`、`rules/AGENTS.md` の記述にも載っているので、あわせて直します。
 
 ## 使用しているリポジトリ
 

@@ -29,25 +29,9 @@ specify extension add github
 
 ## 3. 重なるスキルを止める
 
-`.claude/settings.json` の `permissions.deny` に、次を追加する。既存の設定は消さずに、足りないものだけを足す。
-
-```json
-[
-  "Skill(superpowers:brainstorming)",
-  "Skill(superpowers:writing-plans)",
-  "Skill(superpowers:executing-plans)",
-  "Skill(mattpocock-skills:tdd)",
-  "Skill(mattpocock-skills:code-review)",
-  "Skill(mattpocock-skills:diagnosing-bugs)",
-  "Skill(mattpocock-skills:to-spec)",
-  "Skill(mattpocock-skills:to-tickets)",
-  "Skill(mattpocock-skills:implement)",
-  "Skill(mattpocock-skills:implement-spec)",
-  "Skill(mattpocock-skills:pr)",
-  "Skill(mattpocock-skills:wayfinder)",
-  "Skill(speckit-taskstoissues)"
-]
-```
+`.claude/settings.json` の `permissions.deny` に、`${CLAUDE_PLUGIN_ROOT}/skills/setup/deny.json` の一覧を追加する。
+`deny.json` は、止める対象を `Skill(<プラグイン>:<スキル>)` の形で並べた JSON の配列で、このスキルと `/anvil-harness:check-update`（導入先の不足の検査）が、同じ一覧を読む。
+既存の設定は消さずに、足りないものだけを足す。
 
 プラグイン内のスキルに `deny` が効くかは、公式ドキュメントでは確認できていない。
 効かない場合に備えて、セッション開始時に渡される開発フローの規則でも、同じスキルを使わないよう指示している。

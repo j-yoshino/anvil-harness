@@ -151,7 +151,7 @@ function main() {
       });
       writes.push([path, next]);
       // 反映したのはハッシュと手動専用の別だけ。新規・削除は、引き続き報告する。
-      diff = { ...diffLedger(next, r.upstream), changed: [], invocationChanged: [] };
+      diff = { ...diffLedger(next, r.upstream), changed: [], invocationChanged: [], quietChanged: [], quietInvocationChanged: [] };
       diff.drift = diff.added.length > 0 || diff.removed.length > 0;
     }
 

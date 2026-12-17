@@ -95,3 +95,33 @@ test("check-upstream のスキルは、deny を足すとき、deny.json を先�
   assert.ok(l.indexOf("deny.json") >= 0 && l.indexOf("deny.json") < l.indexOf(".claude/settings.json"), "deny.json が先ではありません");
   assert.match(l, /版を上げるとき（保守者向け）/);
 });
+
+test("check-upstream のスキルは、止める・対象外のスキルの変化が「参考」として報告され、--refresh で確定される旨を書く", () => {
+  const t = text();
+  const a = lineWith(/^\| 止める・対象外のスキルで、本文が変わったもの（参考）/);
+  assert.match(a, /比べて読/);
+  const b = lineWith(/^\| 止めるスキルで、呼び出し方が変わったもの（参考）/);
+  assert.match(b, /呼び出し方/);
+  const c = lineWith(/--refresh.*参考.*確定|参考.*--refresh.*確定/);
+  assert.match(c, /確定/);
+  assert.match(t, /確定する前に/);
+});
+
+test("check-upstream のスキルは、--refresh の取り消しが、追記した区分も戻すと書く", () => {
+  const l = lineWith(/git restore docs\/upstream/);
+  assert.match(l, /追記/);
+  assert.match(l, /入れ直/);
+});
+
+test("check-upstream のスキルは、導入済みの本文の場所を、版の確かめ方とカテゴリつきで書く", () => {
+  const t = text();
+  assert.match(t, /installed_plugins\.json/);
+  assert.match(t, /find .*plugins\/cache\/.*-path/);
+  assert.match(t, /カテゴリ/);
+});
+
+test("check-upstream のスキルは、報告に出る差分を、5種類と参考の2種類として正確に書く", () => {
+  const t = text();
+  assert.doesNotMatch(t, /報告に出るのは、区分が/);
+  assert.match(t, /参考の変化.*区分.*変えない|区分.*変えない/);
+});

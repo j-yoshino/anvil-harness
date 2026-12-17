@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkUpdate } from "./lib/update.mjs";
 
 // 最新の版は、配布元（GitHub の main）のファイルから読む。リポジトリを移したときは、この定数を直す。
@@ -21,7 +22,7 @@ const LIST_TIMEOUT_MS = 30_000;
 
 const USAGE = "使い方: node check-update.mjs --project <プロジェクトのルート>";
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   if (argv.length === 2 && argv[0] === "--project" && argv[1] !== "") return { project: argv[1] };
   return null;
 }
@@ -29,10 +30,10 @@ function parseArgs(argv) {
 // 導入状態を、導入先のプロジェクトを cwd にして取得する
 // （`enabled` が、実行した場所のプロジェクトでの有効・無効を表す可能性があるため）。
 // Windows では、claude が npm のシムなので、shell: true が要る。引数は固定で、利用者の入力を含めない。
-function makeListPlugins(project) {
+export function makeListPlugins(project, spawn = spawnSync) {
   return async () => {
     if (!existsSync(project)) throw new Error(`プロジェクトのディレクトリが見つかりません: ${project}`);
-    const r = spawnSync("claude", ["plugin", "list", "--json"], {
+    const r = spawn("claude", ["plugin", "list", "--json"], {
       shell: true,
       cwd: project,
       encoding: "utf8",
@@ -48,16 +49,19 @@ function makeListPlugins(project) {
   };
 }
 
-async function fetchText(name) {
-  const rel = REMOTE_FILES[name];
-  if (!rel) throw new Error(`未知のファイル: ${name}`);
-  const res = await fetch(RAW_BASE + rel, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`${name} の取得が HTTP ${res.status} で失敗しました`);
-  return res.text();
+// fetchImpl は、テストで差し替えるための引数。配布元の決まったファイルだけを読む。
+export function makeFetchText(fetchImpl = fetch) {
+  return async (name) => {
+    const rel = REMOTE_FILES[name];
+    if (!rel) throw new Error(`未知のファイル: ${name}`);
+    const res = await fetchImpl(RAW_BASE + rel, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!res.ok) throw new Error(`${name} の取得が HTTP ${res.status} で失敗しました`);
+    return res.text();
+  };
 }
 
 // 導入先のファイルを読む。無いときは null。
-function makeReadProjectFile(project) {
+export function makeReadProjectFile(project) {
   return async (rel) => {
     try {
       return await readFile(join(project, rel), "utf8");
@@ -77,7 +81,7 @@ async function main() {
   const report = await checkUpdate(
     {
       listPlugins: makeListPlugins(args.project),
-      fetchText,
+      fetchText: makeFetchText(),
       readProjectFile: makeReadProjectFile(args.project),
     },
     args.project,
@@ -86,12 +90,15 @@ async function main() {
   return 0;
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (e) => {
-    process.stderr.write(`想定外のエラー: ${e && e.stack ? e.stack : e}\n`);
-    process.exitCode = 2;
-  },
-);
+// 直接実行されたときだけ動く（テストから部品を読み込むときは動かさない）。
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (e) => {
+      process.stderr.write(`想定外のエラー: ${e && e.stack ? e.stack : e}\n`);
+      process.exitCode = 2;
+    },
+  );
+}

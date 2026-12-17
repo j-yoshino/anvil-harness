@@ -187,6 +187,25 @@ export function selectChangeRange(changelog, installed, latest) {
   return { entries, unreadable, olderThanLog, latestMissing: !latestSeen };
 }
 
+// ---- 配布元の文章の整形 ----
+
+const MAX_LINE = 200;
+
+// 配布元の文章を、1行の文字列にする。制御文字と改行を空白にし、先頭の見出し・箇条書きの記号を取り除き、
+// バッククォートを引用符にし、長いものは MAX_LINE 字で切る。
+// 配布元の文章が、レポートの構造（見出し、項目）や、利用者への指示に見えることを避ける。
+export function plainLine(s) {
+  let t = String(s)
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/`/g, "'")
+    .replace(/^\s*(?:#+|[-*+>])\s*/, "")
+    .trim();
+  const chars = [...t];
+  if (chars.length > MAX_LINE) t = chars.slice(0, MAX_LINE).join("") + "…";
+  return t;
+}
+
 // ---- 止める設定 ----
 
 const SETTINGS_FILES = [".claude/settings.json", ".claude/settings.local.json"];
@@ -207,7 +226,7 @@ export async function readProjectDeny(readProjectFile) {
     }
     if (text === null || text === undefined) continue;
     try {
-      const list = JSON.parse(text)?.permissions?.deny;
+      const list = JSON.parse(text.replace(/^\uFEFF/, ""))?.permissions?.deny;
       if (list === undefined) continue;
       if (!Array.isArray(list) || list.some((x) => typeof x !== "string")) {
         throw new Error("permissions.deny が、文字列の配列ではありません");
@@ -239,6 +258,8 @@ function versionSection(s, relation) {
   const out = ["## 版", ""];
   if (s.installed === null) {
     out.push("- 導入されていません");
+    if (s.latestError) out.push(`- 最新の版を確認できませんでした（${s.latestError}）`);
+    else if (s.latest) out.push(`- 最新: ${s.latest}`);
     return out;
   }
   if (s.installedError) {
@@ -291,8 +312,8 @@ function changesSection(s, relation) {
   const r = selectChangeRange(s.changelog, s.installed.version, s.latest);
   for (const e of r.entries) {
     out.push(`### ${e.version.text} (${e.date})`, "");
-    for (const line of e.summary) out.push(`- ${line}`);
-    out.push(`- setup の再実行: ${e.rerun ? `要る（理由: ${e.reason}）` : "要らない"}`, "");
+    for (const line of e.summary) out.push(`- ${plainLine(line)}`);
+    out.push(`- setup の再実行: ${e.rerun ? `要る（理由: ${plainLine(e.reason)}）` : "要らない"}`, "");
   }
   const notes = [];
   for (const u of r.unreadable) notes.push(`- 読み取れなかった版: ${u.heading}（${u.reason}）`);
@@ -325,7 +346,7 @@ function impactSection(s, relation) {
       const reruns = r.entries.filter((e) => e.rerun);
       if (reruns.length > 0) {
         out.push("- 更新したあと、`setup` を実行し直す必要があります。理由:");
-        for (const e of reruns) out.push(`  - ${e.version.text}: ${e.reason}`);
+        for (const e of reruns) out.push(`  - ${e.version.text}: ${plainLine(e.reason)}`);
       } else {
         out.push("- 更新による `setup` の再実行は要りません");
       }
@@ -342,7 +363,7 @@ function impactSection(s, relation) {
     out.push(`- 止める設定の不足の検査は省略しました（最新の版の止める対象の一覧を得られないため: ${s.denyError || "取得していません"}）`);
   } else if (s.projectDeny && s.projectDeny.unreadable.length > 0) {
     for (const u of s.projectDeny.unreadable) {
-      out.push(`- ${u.file} を読めなかったため、止める設定の不足の検査は省略しました（${u.reason}）`);
+      out.push(`- ${u.file} を読めなかったため、止める設定の不足の検査は省略しました（${u.reason}）。もう一方のファイルの内容も使っていません`);
     }
   } else if (s.projectDeny) {
     const missing = missingDeny(s.latestDeny, s.projectDeny.deny);
@@ -350,12 +371,14 @@ function impactSection(s, relation) {
       out.push("- 導入先に足りない止める設定はありません");
     } else {
       out.push("- 導入先に足りない止める設定:");
-      for (const m of missing) out.push(`  - \`${m}\``);
+      for (const m of missing) out.push(`  - \`${plainLine(m)}\``);
       out.push("- `/anvil-harness:setup` を実行すると、足りない止める設定が足されます");
     }
   }
   return out;
 }
+
+const KNOWN_SCOPES = ["local", "project", "user", "managed"];
 
 function guideSection(s, relation) {
   const out = ["## 案内", ""];
@@ -373,6 +396,10 @@ function guideSection(s, relation) {
   }
   if (relation !== "older") {
     out.push("- 更新の案内は出しません（上の「版」を確認してください）");
+    return out;
+  }
+  if (!KNOWN_SCOPES.includes(s.installed.scope)) {
+    out.push("- 更新のコマンドは出しません（導入のスコープを確認できなかったため）。上の「版」を確認してください");
     return out;
   }
   const scope = s.installed.scope === "managed" ? "user" : s.installed.scope;
@@ -441,6 +468,7 @@ export async function checkUpdate(deps, projectRoot) {
     try {
       const v = JSON.parse(pluginJson.value).version;
       if (typeof v !== "string" || v === "") throw new Error("plugin.json に version がありません");
+      if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error("version が X.Y.Z の形式ではありません");
       state.latest = v;
     } catch (e) {
       state.latestError = `plugin.json を読めませんでした: ${reasonOf(e)}`;
